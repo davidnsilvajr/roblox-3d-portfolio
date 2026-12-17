@@ -1,0 +1,8 @@
+# Ignora arquivos-fonte pesados no repo web (mantém o deploy Dokploy super leve e rápido)
+blend/
+fbx/
+concepts/
+portfolio_metadata.json
+cinematic_metadata.json
+.DS_Store
+Thumbs.db
