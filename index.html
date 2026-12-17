@@ -3,374 +3,1140 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>davidbloxx — Interactive 360° Roblox 3D Studio</title>
+  <title>davidbloxx — Portfolio | Blender 3D Artist &amp; Automation Developer</title>
+  <meta name="description" content="Portfolio of davidbloxx: Blender 3D modeling with interactive 360° WebGL inspection, plus custom automation engineering including bots, API integrations, web scraping, and Python pipelines." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23fff3b0'/%3E%3Cstop offset='45%25' stop-color='%23f5b82e'/%3E%3Cstop offset='100%25' stop-color='%23b87309'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg transform='rotate(-14 32 32)'%3E%3Crect x='11' y='11' width='42' height='42' rx='8' fill='url(%23g)' stroke='%23fff8d6' stroke-width='2.5'/%3E%3Crect x='25' y='25' width='14' height='14' rx='2.5' fill='%2305070e'/%3E%3C/g%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
   <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
   <style>
     :root {
-      --bg: #05070e;
-      --bg-2: #0a0e1c;
-      --glass: rgba(16, 21, 38, 0.68);
-      --glass-strong: rgba(13, 17, 32, 0.90);
-      --border: rgba(255, 255, 255, 0.09);
-      --border-glow: rgba(0, 245, 212, 0.45);
-      --text: #f1f5ff;
-      --muted: #94a3b8;
-      --cyan: #00f5d4;
-      --purple: #9d4edd;
-      --pink: #ff3b8d;
-      --gold: #ffd166;
+      --bg: #07080d;
+      --bg-elev: #0d1018;
+      --surface: rgba(16, 20, 31, 0.72);
+      --surface-solid: #111521;
+      --surface-hover: rgba(24, 30, 46, 0.85);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #f3f5fa;
+      --text-soft: #c5cde0;
+      --muted: #8a95ad;
+      --blender: #f5792a;
+      --blender-soft: rgba(245, 121, 42, 0.14);
+      --cyan: #2dd4bf;
+      --cyan-soft: rgba(45, 212, 191, 0.12);
+      --indigo: #818cf8;
+      --gold: #f5c451;
+      --pink: #f472b6;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-sm: 10px;
+      --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+      --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
     body {
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      font-family: var(--font-sans);
       background: var(--bg);
       color: var(--text);
       overflow-x: hidden;
-      line-height: 1.55;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
     }
 
-    /* Animated Ambient Aurora Background */
-    .ambient-bg {
-      position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    :focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 3px;
+    }
+
+    /* Subtle Architectural Background Grid + Studio Lighting */
+    .bg-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
       background:
-        radial-gradient(circle at 15% 15%, rgba(157, 78, 221, 0.20) 0%, transparent 42%),
-        radial-gradient(circle at 85% 20%, rgba(0, 245, 212, 0.14) 0%, transparent 40%),
-        radial-gradient(circle at 50% 85%, rgba(255, 59, 141, 0.12) 0%, transparent 45%);
-      animation: auroraShift 14s ease-in-out infinite alternate;
+        radial-gradient(ellipse 60% 45% at 12% 10%, rgba(245, 121, 42, 0.11) 0%, transparent 65%),
+        radial-gradient(ellipse 55% 45% at 88% 18%, rgba(45, 212, 191, 0.10) 0%, transparent 65%),
+        radial-gradient(ellipse 50% 40% at 50% 92%, rgba(129, 140, 248, 0.08) 0%, transparent 65%),
+        var(--bg);
     }
-    @keyframes auroraShift {
-      0%   { transform: scale(1) translate(0, 0); }
-      100% { transform: scale(1.08) translate(-1.5%, 1.5%); }
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 64px 64px;
+      mask-image: radial-gradient(ellipse 85% 75% at 50% 25%, #000 35%, transparent 100%);
     }
 
-    /* Glass Top Navbar */
-    nav {
-      position: sticky; top: 0; z-index: 50;
-      background: rgba(5, 7, 14, 0.72);
+    .container {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Navbar */
+    header.site-nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(7, 8, 13, 0.78);
       backdrop-filter: blur(18px);
       border-bottom: 1px solid var(--border);
     }
     .nav-inner {
-      max-width: 1320px; margin: 0 auto; padding: 14px 24px;
-      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
     }
     .brand {
-      display: flex; align-items: center; gap: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
       text-decoration: none;
+      flex-shrink: 0;
     }
     .brand-logo-svg {
-      width: 38px; height: 38px; flex-shrink: 0;
-      filter: drop-shadow(0 0 12px rgba(255, 209, 102, 0.55));
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 0 10px rgba(245, 196, 81, 0.42));
       transition: transform 0.35s cubic-bezier(.2,.8,.2,1);
     }
-    .brand:hover .brand-logo-svg { transform: rotate(-10deg) scale(1.08); }
+    .brand:hover .brand-logo-svg { transform: rotate(-10deg) scale(1.06); }
     .brand-wordmark {
-      font-weight: 900; font-size: 1.32rem; letter-spacing: 0.03em;
-      background: linear-gradient(120deg, #fff6c2 0%, #ffd166 32%, #f59e0b 55%, #fff6c2 75%, #d97706 100%);
-      background-size: 220% auto;
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      animation: goldShimmer 4.5s linear infinite;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.24rem;
+      letter-spacing: -0.02em;
+      background: linear-gradient(120deg, #fff6c2 0%, #ffd166 36%, #f59e0b 65%, #fff6c2 100%);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
     .brand-sub {
-      display: block; font-size: 10px; font-weight: 700; letter-spacing: 0.16em;
-      text-transform: uppercase; color: #94a3b8; margin-top: -3px;
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: -2px;
     }
-    @keyframes goldShimmer {
-      0%   { background-position: 0% center; }
-      100% { background-position: 220% center; }
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 22px;
     }
-    .nav-links { display: flex; align-items: center; gap: 22px; }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+    }
     .nav-links a {
-      color: var(--muted); text-decoration: none; font-size: 0.9rem; font-weight: 600;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 500;
       transition: color 0.2s;
     }
-    .nav-links a:hover { color: var(--cyan); }
+    .nav-links a:hover { color: var(--text); }
+    .lang-toggle {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+    .lang-btn.active {
+      background: rgba(255, 255, 255, 0.14);
+      color: var(--text);
+    }
     .nav-cta {
-      padding: 9px 18px; border-radius: 9px; font-weight: 700; font-size: 0.86rem;
-      background: linear-gradient(135deg, var(--cyan), #38bdf8);
-      color: #041018 !important;
-      box-shadow: 0 6px 20px rgba(0, 245, 212, 0.24);
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.84rem;
+      text-decoration: none;
+      background: var(--text);
+      color: #07080d;
+      transition: transform 0.2s, background 0.2s;
+    }
+    .nav-cta:hover {
+      background: var(--cyan);
+      transform: translateY(-1px);
+    }
+    @media (max-width: 860px) {
+      .nav-links { display: none; }
     }
 
-    .container { max-width: 1320px; margin: 0 auto; padding: 0 24px; }
-
-    /* Interactive 3D Hero Stage */
+    /* Portfolio Hero */
     .hero {
-      padding: 46px 0 54px;
+      padding: 56px 0 72px;
       display: grid;
       grid-template-columns: 1.05fr 1.15fr;
-      gap: 36px;
+      gap: 44px;
       align-items: center;
     }
-    @media (max-width: 960px) { .hero { grid-template-columns: 1fr; } }
+    @media (max-width: 980px) {
+      .hero { grid-template-columns: 1fr; padding: 36px 0 56px; gap: 32px; }
+    }
 
-    .pill-status {
-      display: inline-flex; align-items: center; gap: 8px;
-      padding: 6px 14px; border-radius: 999px;
-      background: rgba(0, 245, 212, 0.10);
-      border: 1px solid rgba(0, 245, 212, 0.32);
-      color: var(--cyan); font-size: 12px; font-weight: 700;
-      letter-spacing: 0.08em; text-transform: uppercase;
+    .availability-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(45, 212, 191, 0.08);
+      border: 1px solid rgba(45, 212, 191, 0.28);
+      color: var(--cyan);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      margin-bottom: 22px;
+    }
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 10px var(--cyan);
+    }
+
+    .hero-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .hero-eyebrow strong { color: var(--blender); font-weight: 600; }
+
+    .hero h1 {
+      font-family: var(--font-display);
+      font-size: clamp(2.35rem, 4.4vw, 3.7rem);
+      font-weight: 700;
+      line-height: 1.06;
+      letter-spacing: -0.03em;
       margin-bottom: 18px;
     }
-    .hero h1 {
-      font-size: clamp(2.2rem, 4.4vw, 3.6rem);
-      line-height: 1.06; letter-spacing: -0.025em;
-      margin-bottom: 16px;
+    .accent-blender {
+      background: linear-gradient(95deg, #ff9f5a 0%, var(--blender) 55%, #f5c451 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
-    .hero h1 span {
-      background: linear-gradient(90deg, var(--cyan), #818cf8, var(--pink));
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    .accent-auto {
+      background: linear-gradient(95deg, var(--cyan) 0%, #60a5fa 60%, var(--indigo) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
-    .hero p { color: var(--muted); font-size: 1.04rem; margin-bottom: 26px; max-width: 560px; }
 
-    .stats-row {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
+    .hero-lead {
+      color: var(--text-soft);
+      font-size: 1.02rem;
+      line-height: 1.68;
+      margin-bottom: 26px;
+      max-width: 560px;
+    }
+    .hero-lead strong { color: var(--text); font-weight: 600; }
+
+    .discipline-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
       margin-bottom: 28px;
     }
-    .stat {
-      background: var(--glass); border: 1px solid var(--border);
-      border-radius: 14px; padding: 14px 16px;
-      backdrop-filter: blur(12px);
+    .d-tag {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      color: var(--text-soft);
     }
-    .stat strong { display: block; font-size: 1.45rem; color: var(--text); }
-    .stat span { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+    .d-tag.t-blender { border-color: rgba(245, 121, 42, 0.32); color: #ffb07c; background: rgba(245, 121, 42, 0.08); }
+    .d-tag.t-auto { border-color: rgba(45, 212, 191, 0.30); color: #7ef2e2; background: rgba(45, 212, 191, 0.08); }
 
-    .hero-btns { display: flex; flex-wrap: wrap; gap: 12px; }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 34px;
+    }
     .btn {
-      display: inline-flex; align-items: center; gap: 8px;
-      padding: 13px 22px; border-radius: 11px; font-weight: 700; font-size: 0.92rem;
-      text-decoration: none; cursor: pointer; border: none; transition: 0.22s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: 11px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
     }
     .btn-primary {
-      background: linear-gradient(135deg, var(--cyan), #38bdf8); color: #041018;
-      box-shadow: 0 10px 28px rgba(0, 245, 212, 0.25);
+      background: var(--text);
+      color: #07080d;
     }
-    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 34px rgba(0, 245, 212, 0.36); }
-    .btn-glass {
-      background: var(--glass); color: var(--text); border: 1px solid var(--border);
-      backdrop-filter: blur(10px);
+    .btn-primary:hover {
+      background: var(--cyan);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px rgba(45, 212, 191, 0.22);
     }
-    .btn-glass:hover { border-color: var(--cyan); color: var(--cyan); }
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+    .btn-secondary:hover {
+      border-color: var(--blender);
+      color: #ffb07c;
+      transform: translateY(-2px);
+    }
 
-    /* Live Hero 360° Turntable Stage */
+    .hero-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+    }
+    .metric strong {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.2;
+    }
+    .metric span {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    /* Live Hero 360° Turntable Stage (All 6 3D objects preserved intact) */
     .hero-stage {
       position: relative;
-      height: 500px;
-      border-radius: 22px;
-      background: radial-gradient(circle at 50% 45%, #1c2448 0%, #090d1b 78%);
-      border: 1px solid rgba(0, 245, 212, 0.26);
-      box-shadow: 0 24px 65px rgba(0, 0, 0, 0.55), inset 0 0 60px rgba(0, 245, 212, 0.06);
+      height: 540px;
+      border-radius: var(--radius-lg);
+      background:
+        radial-gradient(circle at 50% 46%, #19213c 0%, #0b0e19 72%, #070910 100%);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.08);
       overflow: hidden;
-      display: flex; flex-direction: column;
+      display: flex;
+      flex-direction: column;
+      padding: 14px;
+      gap: 8px;
     }
+    @media (max-width: 600px) { .hero-stage { height: 450px; } }
+
     .stage-hud-top {
-      position: absolute; top: 14px; left: 16px; right: 16px; z-index: 6;
-      display: flex; justify-content: space-between; align-items: center; pointer-events: none;
+      position: relative;
+      z-index: 6;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
     }
     .hud-chip {
-      pointer-events: auto;
-      background: rgba(5, 7, 14, 0.78); backdrop-filter: blur(10px);
-      border: 1px solid var(--border); border-radius: 999px;
-      padding: 6px 13px; font-size: 11px; font-weight: 700;
-      letter-spacing: 0.06em; text-transform: uppercase; color: var(--cyan);
+      background: rgba(7, 8, 13, 0.78);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-soft);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    .hero-stage model-viewer { width: 100%; height: 100%; --poster-color: transparent; }
+    .hud-chip.live {
+      color: var(--cyan);
+      border-color: rgba(45, 212, 191, 0.35);
+    }
+    .hero-stage model-viewer {
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      --poster-color: transparent;
+    }
     .stage-switcher {
-      position: absolute; bottom: 14px; left: 14px; right: 14px; z-index: 6;
-      display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
-      background: rgba(5, 7, 14, 0.76); backdrop-filter: blur(12px);
-      border: 1px solid var(--border); border-radius: 14px; padding: 8px;
-    }
-    .sw-btn {
-      padding: 7px 12px; border-radius: 9px; border: 1px solid transparent;
-      background: transparent; color: var(--muted); font-size: 12px; font-weight: 700;
-      cursor: pointer; transition: 0.2s;
-    }
-    .sw-btn.active, .sw-btn:hover {
-      background: rgba(0, 245, 212, 0.14); color: var(--cyan); border-color: rgba(0, 245, 212, 0.4);
-    }
-
-    /* Section Headers & Filter Bar */
-    .section-head {
-      display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
-      gap: 16px; margin: 42px 0 24px;
-    }
-    .section-head h2 { font-size: 1.9rem; letter-spacing: -0.02em; }
-    .section-head p { color: var(--muted); font-size: 0.95rem; }
-
-    .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; }
-    .f-btn {
-      padding: 9px 16px; border-radius: 999px;
-      background: var(--glass); border: 1px solid var(--border);
-      color: var(--muted); font-weight: 700; font-size: 0.86rem;
-      cursor: pointer; transition: 0.2s;
-    }
-    .f-btn.active, .f-btn:hover {
-      background: linear-gradient(135deg, var(--purple), #6366f1);
-      color: #fff; border-color: transparent;
-      box-shadow: 0 8px 20px rgba(157, 78, 221, 0.30);
-    }
-
-    /* 3D Asset Cards with Motion & 360° Viewers */
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
-      gap: 24px;
-      margin-bottom: 64px;
-    }
-    @media (max-width: 500px) { .grid { grid-template-columns: 1fr; } }
-
-    .card {
-      background: var(--glass);
+      position: relative;
+      z-index: 6;
+      flex-shrink: 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      background: rgba(7, 8, 13, 0.80);
       backdrop-filter: blur(14px);
       border: 1px solid var(--border);
-      border-radius: 18px;
+      border-radius: 14px;
+      padding: 7px;
+    }
+    .sw-btn {
+      padding: 7px 11px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s, border-color 0.2s;
+    }
+    .sw-btn.active, .sw-btn:hover {
+      background: rgba(245, 121, 42, 0.14);
+      color: #ffb07c;
+      border-color: rgba(245, 121, 42, 0.40);
+    }
+
+    /* Portfolio Sections Shared Header */
+    section.portfolio-section {
+      padding: 54px 0;
+      border-top: 1px solid var(--border);
+      scroll-margin-top: 84px;
+    }
+    .section-kicker {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--blender);
+      margin-bottom: 8px;
+      display: inline-block;
+    }
+    .section-kicker.k-cyan { color: var(--cyan); }
+    .section-kicker.k-indigo { color: var(--indigo); }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 32px;
+    }
+    .section-head h2 {
+      font-family: var(--font-display);
+      font-size: clamp(1.75rem, 3vw, 2.35rem);
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+    }
+    .section-head p {
+      color: var(--muted);
+      font-size: 0.96rem;
+      max-width: 600px;
+      margin-top: 6px;
+    }
+
+    /* About / Dual Craft Grid */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 22px;
+    }
+    @media (max-width: 900px) { .about-grid { grid-template-columns: 1fr; } }
+
+    .about-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 30px;
+      backdrop-filter: blur(12px);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      transition: border-color 0.25s ease;
+    }
+    .about-card:hover { border-color: var(--border-strong); }
+    .about-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .pillar-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 1rem;
+    }
+    .pi-blender {
+      background: var(--blender-soft);
+      color: var(--blender);
+      border: 1px solid rgba(245, 121, 42, 0.35);
+    }
+    .pi-auto {
+      background: var(--cyan-soft);
+      color: var(--cyan);
+      border: 1px solid rgba(45, 212, 191, 0.35);
+    }
+    .pillar-num {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .about-card h3 {
+      font-family: var(--font-display);
+      font-size: 1.38rem;
+      letter-spacing: -0.02em;
+    }
+    .about-card p {
+      color: var(--text-soft);
+      font-size: 0.94rem;
+    }
+    .about-list {
+      list-style: none;
+      display: grid;
+      gap: 9px;
+      margin-top: 4px;
+    }
+    .about-list li {
+      font-size: 0.89rem;
+      color: var(--muted);
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .about-list li::before {
+      content: "→";
+      font-family: var(--font-mono);
+      color: var(--blender);
+      font-weight: 700;
+    }
+    .about-card.is-auto .about-list li::before { color: var(--cyan); }
+
+    /* Filter Bar for 3D Portfolio */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .f-btn {
+      padding: 8px 15px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-weight: 600;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s, border-color 0.2s;
+    }
+    .f-btn:hover { color: var(--text); border-color: var(--border-strong); }
+    .f-btn.active {
+      background: var(--text);
+      color: #07080d;
+      border-color: var(--text);
+    }
+
+    /* 3D Showcase Grid (All 8 Objects Preserved) */
+    .grid-3d {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: 24px;
+    }
+    @media (max-width: 480px) { .grid-3d { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
       overflow: hidden;
-      display: flex; flex-direction: column;
+      display: flex;
+      flex-direction: column;
       transition: transform 0.3s cubic-bezier(.2,.8,.2,1), border-color 0.3s, box-shadow 0.3s;
     }
     .card:hover {
-      transform: translateY(-6px);
-      border-color: var(--border-glow);
-      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.5), 0 0 24px rgba(0, 245, 212, 0.12);
+      transform: translateY(-5px);
+      border-color: rgba(245, 121, 42, 0.42);
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.48);
     }
     .card-stage {
       position: relative;
-      width: 100%; height: 290px;
-      background: radial-gradient(circle at 50% 45%, #1a2140 0%, #080b16 88%);
+      width: 100%;
+      height: 286px;
+      background: radial-gradient(circle at 50% 45%, #171e36 0%, #090c15 88%);
+      border-bottom: 1px solid var(--border);
     }
-    .card-stage model-viewer { width: 100%; height: 100%; --poster-color: transparent; }
+    .card-stage model-viewer {
+      width: 100%;
+      height: 100%;
+      --poster-color: transparent;
+    }
 
     .card-overlay-top {
-      position: absolute; top: 12px; left: 12px; right: 12px; z-index: 4;
-      display: flex; justify-content: space-between; align-items: center; pointer-events: none;
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      z-index: 4;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
     }
     .badge-cat {
-      padding: 5px 10px; border-radius: 7px; font-size: 11px; font-weight: 800;
-      text-transform: uppercase; letter-spacing: 0.06em;
-      background: rgba(5, 7, 14, 0.78); backdrop-filter: blur(6px);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: rgba(7, 8, 13, 0.80);
+      backdrop-filter: blur(8px);
       border: 1px solid var(--border);
     }
-    .b-pack  { color: var(--gold); border-color: rgba(255, 209, 102, 0.35); }
-    .b-ugc   { color: var(--pink); border-color: rgba(255, 59, 141, 0.35); }
-    .b-prop  { color: var(--cyan); border-color: rgba(0, 245, 212, 0.35); }
+    .b-pack { color: var(--gold); border-color: rgba(245, 196, 81, 0.35); }
+    .b-ugc  { color: var(--pink); border-color: rgba(244, 114, 182, 0.35); }
+    .b-prop { color: var(--cyan); border-color: rgba(45, 212, 191, 0.35); }
 
     .btn-360 {
       pointer-events: auto;
-      padding: 6px 12px; border-radius: 8px; font-size: 11px; font-weight: 800;
-      background: rgba(0, 245, 212, 0.16); color: var(--cyan);
-      border: 1px solid rgba(0, 245, 212, 0.45);
-      cursor: pointer; backdrop-filter: blur(8px); transition: 0.2s;
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      background: rgba(7, 8, 13, 0.82);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: background 0.2s, color 0.2s, border-color 0.2s;
     }
-    .btn-360:hover { background: var(--cyan); color: #041018; }
+    .btn-360:hover {
+      background: var(--cyan);
+      color: #07080d;
+      border-color: var(--cyan);
+    }
 
-    .card-body { padding: 20px; flex: 1; display: flex; flex-direction: column; gap: 10px; }
-    .card-title-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-    .card h3 { font-size: 1.15rem; line-height: 1.25; }
-    .price-pill {
-      white-space: nowrap; font-size: 0.85rem; font-weight: 800;
-      color: #041018; background: var(--gold); padding: 4px 10px; border-radius: 8px;
+    .card-body {
+      padding: 22px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
     }
-    .card p { font-size: 0.9rem; color: var(--muted); flex: 1; }
-    .spec-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+    .card-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .card-index {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--blender);
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(245, 121, 42, 0.10);
+      border: 1px solid rgba(245, 121, 42, 0.25);
+      white-space: nowrap;
+    }
+    .card h3 {
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      line-height: 1.25;
+      letter-spacing: -0.015em;
+    }
+    .card p {
+      font-size: 0.88rem;
+      color: var(--muted);
+      flex: 1;
+      line-height: 1.55;
+    }
+    .spec-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 2px;
+    }
     .spec {
-      font-size: 11px; font-weight: 600; color: #cbd5e1;
-      background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border);
-      padding: 3px 9px; border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--text-soft);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      padding: 3px 8px;
+      border-radius: 6px;
     }
     .card-footer {
-      display: flex; gap: 10px; margin-top: 8px; padding-top: 12px;
+      display: flex;
+      gap: 10px;
+      margin-top: 8px;
+      padding-top: 14px;
       border-top: 1px solid var(--border);
     }
-    .card-footer a, .card-footer button {
-      flex: 1; text-align: center; padding: 9px 12px; border-radius: 9px;
-      font-size: 0.84rem; font-weight: 700; text-decoration: none; cursor: pointer; transition: 0.2s;
+    .card-footer button, .card-footer a {
+      flex: 1;
+      text-align: center;
+      padding: 9px 12px;
+      border-radius: 9px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s, border-color 0.2s;
     }
-    .cf-primary { background: rgba(0, 245, 212, 0.14); color: var(--cyan); border: 1px solid rgba(0, 245, 212, 0.35); }
-    .cf-primary:hover { background: var(--cyan); color: #041018; }
-    .cf-buy { background: linear-gradient(135deg, var(--purple), #6366f1); color: #fff; border: none; }
-    .cf-buy:hover { filter: brightness(1.12); }
+    .cf-primary {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+    }
+    .cf-primary:hover {
+      background: var(--text);
+      color: #07080d;
+      border-color: var(--text);
+    }
+    .cf-secondary {
+      background: rgba(45, 212, 191, 0.10);
+      color: var(--cyan);
+      border: 1px solid rgba(45, 212, 191, 0.30);
+    }
+    .cf-secondary:hover {
+      background: var(--cyan);
+      color: #07080d;
+      border-color: var(--cyan);
+    }
 
-    /* Fullscreen 360° Pro Inspector Modal */
-    .modal {
-      display: none; position: fixed; inset: 0; z-index: 200;
-      background: rgba(3, 5, 11, 0.92); backdrop-filter: blur(14px);
-      align-items: center; justify-content: center; padding: 20px;
+    /* Automations Showcase Section */
+    .auto-bento {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 20px;
     }
-    .modal.open { display: flex; animation: fadeIn 0.2s ease; }
-    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-    .modal-shell {
-      width: min(1180px, 96vw); height: min(800px, 90vh);
-      background: var(--bg-2); border: 1px solid rgba(0, 245, 212, 0.35);
-      border-radius: 20px; overflow: hidden;
-      display: flex; flex-direction: column;
-      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.75);
+    .auto-card {
+      grid-column: span 6;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+    .auto-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(45, 212, 191, 0.40);
+    }
+    .auto-card.wide {
+      grid-column: span 12;
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 28px;
+      align-items: center;
+      background: linear-gradient(135deg, rgba(45, 212, 191, 0.06), rgba(16, 20, 31, 0.85) 55%, rgba(245, 121, 42, 0.06));
+      border-color: rgba(45, 212, 191, 0.22);
+    }
+    @media (max-width: 860px) {
+      .auto-card { grid-column: span 12; }
+      .auto-card.wide { grid-template-columns: 1fr; }
+    }
+    .auto-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--cyan);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .auto-card h3 {
+      font-family: var(--font-display);
+      font-size: 1.28rem;
+      letter-spacing: -0.02em;
+    }
+    .auto-card p {
+      color: var(--text-soft);
+      font-size: 0.91rem;
+    }
+    .auto-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: auto;
+      padding-top: 6px;
+    }
+    .a-chip {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 4px 9px;
+      border-radius: 6px;
+      background: rgba(45, 212, 191, 0.08);
+      border: 1px solid rgba(45, 212, 191, 0.22);
+      color: #99f6e4;
+    }
+
+    /* Code / Pipeline Preview Window inside Wide Automation Card */
+    .terminal-box {
+      background: #080a10;
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      overflow: hidden;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+    .terminal-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: rgba(255, 255, 255, 0.03);
+      border-bottom: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 11px;
+    }
+    .term-dots { display: flex; gap: 6px; }
+    .term-dots span {
+      width: 9px; height: 9px; border-radius: 50%;
+      background: rgba(255, 255, 255, 0.16);
+    }
+    .term-dots span:nth-child(1) { background: #ef4444; }
+    .term-dots span:nth-child(2) { background: #f59e0b; }
+    .term-dots span:nth-child(3) { background: #10b981; }
+    .terminal-body {
+      padding: 16px 18px;
+      line-height: 1.75;
+      color: var(--text-soft);
+      overflow-x: auto;
+    }
+    .t-comment { color: #64748b; }
+    .t-key { color: #f5792a; }
+    .t-fn { color: #2dd4bf; }
+    .t-str { color: #fde68a; }
+    .t-ok { color: #4ade80; }
+
+    /* Tech Stack Section */
+    .stack-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    @media (max-width: 900px) { .stack-grid { grid-template-columns: 1fr; } }
+    .stack-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+    }
+    .stack-box h3 {
+      font-family: var(--font-display);
+      font-size: 1.08rem;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .stack-dot {
+      width: 9px; height: 9px; border-radius: 50%;
+      display: inline-block;
+    }
+    .stack-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .s-pill {
+      font-size: 0.82rem;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      color: var(--text-soft);
+    }
+
+    /* Contact / Portfolio CTA Section */
+    .contact-panel {
+      background: linear-gradient(145deg, rgba(245, 121, 42, 0.09), rgba(16, 20, 31, 0.88) 45%, rgba(45, 212, 191, 0.08));
+      border: 1px solid var(--border-strong);
+      border-radius: 24px;
+      padding: 42px;
+      display: grid;
+      grid-template-columns: 1.25fr 0.9fr;
+      gap: 32px;
+      align-items: center;
+    }
+    @media (max-width: 860px) {
+      .contact-panel { grid-template-columns: 1fr; padding: 28px; }
+    }
+    .contact-panel h2 {
+      font-family: var(--font-display);
+      font-size: clamp(1.7rem, 3vw, 2.3rem);
+      line-height: 1.14;
+      letter-spacing: -0.025em;
+      margin-bottom: 12px;
+    }
+    .contact-panel p {
+      color: var(--text-soft);
+      font-size: 0.96rem;
+      max-width: 540px;
+    }
+    .contact-cards {
+      display: grid;
+      gap: 12px;
+    }
+    .contact-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 15px 18px;
+      border-radius: 14px;
+      background: rgba(7, 8, 13, 0.72);
+      border: 1px solid var(--border);
+      text-decoration: none;
+      color: var(--text);
+      transition: border-color 0.2s, transform 0.2s;
+      cursor: pointer;
+      width: 100%;
+      text-align: left;
+      font-family: inherit;
+    }
+    .contact-item:hover {
+      border-color: var(--cyan);
+      transform: translateX(3px);
+    }
+    .ci-label {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .ci-val {
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+    .ci-action {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--cyan);
+      white-space: nowrap;
+    }
+
+    /* Footer */
+    footer.site-footer {
+      border-top: 1px solid var(--border);
+      margin-top: 56px;
+      padding: 30px 0 46px;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+    .footer-inner strong { color: var(--text); }
+
+    /* Modern Native <dialog> 360° Pro Studio Inspector */
+    dialog.inspector-dialog {
+      margin: auto;
+      padding: 0;
+      width: min(1160px, 95vw);
+      height: min(790px, 90vh);
+      max-width: none;
+      max-height: none;
+      background: var(--bg-elev);
+      color: var(--text);
+      border: 1px solid rgba(45, 212, 191, 0.35);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 32px 96px rgba(0, 0, 0, 0.82);
+    }
+    dialog.inspector-dialog:modal {
+      overscroll-behavior: contain;
+    }
+    dialog.inspector-dialog[open] {
+      display: flex;
+      flex-direction: column;
+      animation: dialogIn 0.2s ease;
+    }
+    dialog.inspector-dialog::backdrop {
+      background: rgba(3, 5, 11, 0.86);
+      backdrop-filter: blur(12px);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+    @keyframes dialogIn {
+      from { opacity: 0; transform: scale(0.98); }
+      to { opacity: 1; transform: scale(1); }
     }
     .modal-bar {
-      padding: 14px 20px; border-bottom: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      background: rgba(5, 7, 14, 0.85);
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(7, 8, 13, 0.9);
     }
-    .modal-title { font-weight: 800; font-size: 1.05rem; }
-    .modal-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .modal-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+    .modal-specs {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .modal-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
     .ctrl-btn {
-      padding: 7px 12px; border-radius: 8px; font-size: 12px; font-weight: 700;
-      background: rgba(255,255,255,0.06); color: var(--text); border: 1px solid var(--border);
-      cursor: pointer; transition: 0.2s;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: 0.2s;
     }
-    .ctrl-btn:hover, .ctrl-btn.active { border-color: var(--cyan); color: var(--cyan); }
-    .ctrl-close { border-color: rgba(255, 59, 141, 0.45); color: var(--pink); }
-    .ctrl-close:hover { background: var(--pink); color: #fff; }
+    .ctrl-btn:hover, .ctrl-btn.active {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+    .ctrl-close {
+      border-color: rgba(244, 114, 182, 0.45);
+      color: var(--pink);
+    }
+    .ctrl-close:hover {
+      background: var(--pink);
+      color: #07080d;
+    }
     .modal-stage {
-      flex: 1; position: relative;
-      background: radial-gradient(circle at 50% 50%, #1e274d 0%, #060812 85%);
+      flex: 1;
+      position: relative;
+      background: radial-gradient(circle at 50% 50%, #1c2444 0%, #070912 85%);
     }
     .modal-stage model-viewer { width: 100%; height: 100%; }
     .modal-bottom-bar {
-      padding: 10px 20px; border-top: 1px solid var(--border);
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
-      font-size: 12px; color: var(--muted); background: rgba(5, 7, 14, 0.85);
+      padding: 10px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--muted);
+      background: rgba(7, 8, 13, 0.9);
     }
     .speed-wrap { display: flex; align-items: center; gap: 8px; }
     .speed-wrap input { accent-color: var(--cyan); }
 
-    /* Commission Pricing Section */
-    .pricing-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 20px; margin-bottom: 64px;
+    /* Toast feedback */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 300;
+      padding: 11px 16px;
+      border-radius: 10px;
+      background: #111624;
+      border: 1px solid rgba(45, 212, 191, 0.45);
+      color: var(--cyan);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.25s, transform 0.25s;
     }
-    .p-card {
-      background: var(--glass); border: 1px solid var(--border);
-      border-radius: 18px; padding: 28px; position: relative; overflow: hidden;
-      transition: transform 0.25s, border-color 0.25s;
-    }
-    .p-card:hover { transform: translateY(-4px); border-color: var(--border-glow); }
-    .p-card.featured { border-color: rgba(0, 245, 212, 0.45); background: linear-gradient(180deg, rgba(0,245,212,0.08), var(--glass)); }
-    .p-price { font-size: 2.1rem; font-weight: 900; color: var(--cyan); margin: 10px 0 14px; }
-    .p-price span { font-size: 0.9rem; color: var(--muted); font-weight: 500; }
-    .p-card ul { list-style: none; color: var(--muted); font-size: 0.92rem; }
-    .p-card li { padding: 6px 0; }
-    .p-card li::before { content: "+ "; color: var(--cyan); font-weight: 800; }
+    .toast.show { opacity: 1; transform: translateY(0); }
 
-    footer {
-      border-top: 1px solid var(--border); padding: 34px 0 50px;
-      color: var(--muted); font-size: 0.9rem;
-      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px;
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
     }
   </style>
 </head>
 <body>
-  <div class="ambient-bg"></div>
+  <div class="bg-canvas" aria-hidden="true"></div>
+  <div class="bg-grid" aria-hidden="true"></div>
 
-  <nav>
+  <header class="site-nav">
     <div class="nav-inner">
-      <a class="brand" href="#">
-        <!-- Luxury Roblox Gold Foil & Diamond Stud Emblem -->
-        <svg class="brand-logo-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="davidbloxx Gold Foil Logo">
+      <a class="brand" href="#top">
+        <svg class="brand-logo-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="davidbloxx Logo">
           <defs>
             <linearGradient id="foilGold" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
               <stop offset="0%" stop-color="#FFF7C8"/>
@@ -389,60 +1155,96 @@
               <stop offset="100%" stop-color="#38BDF8"/>
             </linearGradient>
           </defs>
-          <!-- Tilted Roblox Block in Beveled 24K Foil Gold -->
           <g transform="rotate(-14 32 32)">
             <rect x="9" y="9" width="46" height="46" rx="9" fill="url(#foilGold)" stroke="#FFF8DC" stroke-width="2"/>
-            <!-- Foil metallic facet highlights -->
             <path d="M13 18 L51 14 L46 51 L12 46 Z" fill="url(#foilInner)"/>
             <path d="M10 26 L54 16 L54 24 L10 34 Z" fill="#FFFFFF" fill-opacity="0.24"/>
-            <!-- Classic Roblox hollow center with glowing Diamond Prism inside -->
             <rect x="23" y="23" width="18" height="18" rx="3" fill="#070A16" stroke="#FFF3B0" stroke-width="1.5"/>
             <polygon points="32,25 38,32 32,39 26,32" fill="url(#diamondCore)"/>
           </g>
-          <!-- Sparkle Glints -->
           <path d="M52 6 L53.5 10.5 L58 12 L53.5 13.5 L52 18 L50.5 13.5 L46 12 L50.5 10.5 Z" fill="#FFF7C8"/>
         </svg>
         <div>
           <span class="brand-wordmark">davidbloxx</span>
-          <span class="brand-sub">3D Roblox Studio</span>
+          <span class="brand-sub" data-i18n="brandSub">Blender 3D &amp; Automations</span>
         </div>
       </a>
-      <div class="nav-links">
-        <a href="#packs">360&deg; Showcase</a>
-        <a href="#rates">Commissions</a>
-        <a class="nav-cta" href="https://davidson8337.gumroad.com/l/rxzlg" target="_blank">Gumroad Store</a>
+
+      <div class="nav-right">
+        <nav class="nav-links" aria-label="Main navigation">
+          <a href="#about" data-i18n="navAbout">About</a>
+          <a href="#works-3d" data-i18n="nav3d">3D Works</a>
+          <a href="#automations" data-i18n="navAuto">Automations</a>
+          <a href="#stack" data-i18n="navStack">Stack</a>
+        </nav>
+
+        <div class="lang-toggle" role="group" aria-label="Language selector">
+          <button type="button" class="lang-btn active" data-lang="en" onclick="setLang('en')">EN</button>
+          <button type="button" class="lang-btn" data-lang="pt" onclick="setLang('pt')">PT</button>
+        </div>
+
+        <a class="nav-cta" href="#contact" data-i18n="navContact">Contact</a>
       </div>
     </div>
-  </nav>
+  </header>
 
-  <main class="container">
-    <!-- Interactive 3D Hero Section -->
+  <main class="container" id="top">
+    <!-- Portfolio Hero -->
     <section class="hero">
       <div>
-        <div class="pill-status">Open for USD Commissions &bull; Roblox Studio Ready</div>
-        <h1>Game-Ready <span>3D Roblox Assets</span> Built to Convert</h1>
-        <p>
-          Inspect every model live in <strong>interactive 360&deg; 3D</strong>.
-          Clean low-poly topology strictly under Roblox triangle limits, custom 1024px UV textures,
-          and 1:1 Stud scale — ready for Simulators, RPGs, Homestores &amp; UGC Catalogs.
-        </p>
-
-        <div class="stats-row">
-          <div class="stat"><strong>62+</strong><span>3D Models Built</span></div>
-          <div class="stat"><strong>&lt; 2k</strong><span>Avg. Triangles</span></div>
-          <div class="stat"><strong>1024px</strong><span>Custom UV PBR</span></div>
+        <div class="availability-pill">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span data-i18n="heroBadge">Available for freelance &amp; custom projects</span>
         </div>
 
-        <div class="hero-btns">
-          <a class="btn btn-primary" href="#packs">Explore 360&deg; Catalog</a>
-          <a class="btn btn-glass" href="#rates">Hire Me (USD)</a>
+        <div class="hero-eyebrow">
+          <span>davidbloxx</span>
+          <span>/</span>
+          <strong data-i18n="heroRole">Blender 3D Artist &amp; Automation Developer</strong>
+        </div>
+
+        <h1 data-i18n-html="heroTitle">
+          I craft worlds in <span class="accent-blender">Blender 3D</span> and build custom <span class="accent-auto">automations</span>.
+        </h1>
+
+        <p class="hero-lead" data-i18n-html="heroLead">
+          Combining <strong>optimized 3D modeling in Blender</strong> (game assets, UGC, props, and interactive scenes) with <strong>multi-purpose automation development</strong> — from bots, API integrations, and web scraping to Python pipelines that eliminate manual work and scale production.
+        </p>
+
+        <div class="discipline-tags">
+          <span class="d-tag t-blender">Blender 3D &amp; PBR</span>
+          <span class="d-tag t-blender">Roblox / WebGL .GLB</span>
+          <span class="d-tag t-auto">Python &amp; Bots</span>
+          <span class="d-tag t-auto">APIs, Webhooks &amp; Workflows</span>
+          <span class="d-tag t-auto">Blender Python (bpy)</span>
+        </div>
+
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#works-3d" data-i18n="heroBtn3d">Explore 3D Works</a>
+          <a class="btn btn-secondary" href="#automations" data-i18n="heroBtnAuto">View Automations</a>
+        </div>
+
+        <div class="hero-metrics">
+          <div class="metric">
+            <strong>62+</strong>
+            <span data-i18n="metric1">Blender 3D Models</span>
+          </div>
+          <div class="metric">
+            <strong>360&deg;</strong>
+            <span data-i18n="metric2">Live WebGL Showcase</span>
+          </div>
+          <div class="metric">
+            <strong>100%</strong>
+            <span data-i18n="metric3">Automated Pipelines</span>
+          </div>
         </div>
       </div>
 
+      <!-- Interactive 360° Hero Stage (All 6 original 3D models preserved intact) -->
       <div class="hero-stage">
         <div class="stage-hud-top">
-          <span class="hud-chip" id="heroModelLabel">LIVE 360&deg; • LEGENDARY MAGMA SWORD</span>
-          <span class="hud-chip">DRAG TO ORBIT • SCROLL TO ZOOM</span>
+          <span class="hud-chip live" id="heroModelLabel">360&deg; BLENDER • MAGMA SWORD</span>
+          <span class="hud-chip" data-i18n="stageHint">ORBIT • ZOOM</span>
         </div>
         <model-viewer id="heroViewer"
           src="glb/07_pack2_legendary_magma_sword.glb"
@@ -450,337 +1252,779 @@
           shadow-intensity="1.2" exposure="1.25" interaction-prompt="auto">
         </model-viewer>
         <div class="stage-switcher">
-          <button class="sw-btn active" onclick="setHero(this, 'glb/07_pack2_legendary_magma_sword.glb', 'LEGENDARY MAGMA SWORD')">Magma Sword</button>
-          <button class="sw-btn" onclick="setHero(this, 'glb/11_pack4_mythic_cyber_dragon_pet.glb', 'MYTHIC CYBER DRAGON PET')">Cyber Dragon</button>
-          <button class="sw-btn" onclick="setHero(this, 'glb/09_pack3_cyber_headphones.glb', 'CYBER NEON HEADPHONES')">Cyber Headphones</button>
-          <button class="sw-btn" onclick="setHero(this, 'glb/08_pack1_y2k_cat_beanie.glb', 'Y2K STRIPED CAT BEANIE')">Y2K Beanie</button>
-          <button class="sw-btn" onclick="setHero(this, 'glb/06_prop_cyber_relic_crate.glb', 'CYBER ARCANE RELIC CRATE')">Relic Crate</button>
-          <button class="sw-btn" onclick="setHero(this, 'glb/05_prop_gothic_soul_lantern.glb', 'ANIMATED SOUL LANTERN')">Soul Lantern</button>
+          <button type="button" class="sw-btn active" onclick="setHero(this, 'glb/07_pack2_legendary_magma_sword.glb', 'LEGENDARY MAGMA SWORD')">Magma Sword</button>
+          <button type="button" class="sw-btn" onclick="setHero(this, 'glb/11_pack4_mythic_cyber_dragon_pet.glb', 'MYTHIC CYBER DRAGON PET')">Cyber Dragon</button>
+          <button type="button" class="sw-btn" onclick="setHero(this, 'glb/09_pack3_cyber_headphones.glb', 'CYBER NEON HEADPHONES')">Cyber Headphones</button>
+          <button type="button" class="sw-btn" onclick="setHero(this, 'glb/08_pack1_y2k_cat_beanie.glb', 'Y2K STRIPED CAT BEANIE')">Y2K Beanie</button>
+          <button type="button" class="sw-btn" onclick="setHero(this, 'glb/06_prop_cyber_relic_crate.glb', 'CYBER ARCANE RELIC CRATE')">Relic Crate</button>
+          <button type="button" class="sw-btn" onclick="setHero(this, 'glb/05_prop_gothic_soul_lantern.glb', 'ANIMATED SOUL LANTERN')">Soul Lantern</button>
         </div>
       </div>
     </section>
 
-    <!-- 360° Portfolio & Packs Grid -->
-    <div class="section-head" id="packs">
-      <div>
-        <h2>Interactive 360&deg; 3D Catalog</h2>
-        <p>Rotate every asset directly on the card or launch the Pro 360&deg; Studio Inspector.</p>
+    <!-- About / Dual-Discipline Section -->
+    <section class="portfolio-section" id="about">
+      <span class="section-kicker" data-i18n="aboutKicker">01 / Profile &amp; Specialties</span>
+      <div class="section-head">
+        <div>
+          <h2 data-i18n="aboutTitle">Blender 3D Craft + Automation Engineering</h2>
+          <p data-i18n="aboutDesc">Two complementary disciplines in one workflow: high-impact 3D visuals paired with smart systems that automate complex, repetitive processes.</p>
+        </div>
       </div>
-      <div class="filter-bar">
-        <button class="f-btn active" data-cat="all">All (8)</button>
-        <button class="f-btn" data-cat="pack">Game Packs</button>
-        <button class="f-btn" data-cat="ugc">UGC Accessories</button>
-        <button class="f-btn" data-cat="prop">Hero Props</button>
+
+      <div class="about-grid">
+        <article class="about-card">
+          <div class="about-card-header">
+            <div class="pillar-icon pi-blender">3D</div>
+            <span class="pillar-num">BLENDER WORKFLOW</span>
+          </div>
+          <h3 data-i18n="pillar1Title">3D Modeling &amp; Assets in Blender</h3>
+          <p data-i18n="pillar1Desc">
+            I build stylized, game-ready 3D models in Blender focused on clean topology, strong silhouettes, strict triangle budgets, and custom 1024px UV PBR textures — ready for Roblox Studio, game engines, and interactive WebGL.
+          </p>
+          <ul class="about-list">
+            <li data-i18n="pillar1Item1">Low-poly &amp; hard-surface modeling in Blender (.blend, .fbx, and .glb)</li>
+            <li data-i18n="pillar1Item2">UV unwrapping, custom PBR texturing, and emissive materials</li>
+            <li data-i18n="pillar1Item3">UGC accessories, tiered RPG/Simulator packs, hero props &amp; animations</li>
+            <li data-i18n="pillar1Item4">Mesh optimization and 1:1 scale for smooth real-time performance</li>
+          </ul>
+        </article>
+
+        <article class="about-card is-auto">
+          <div class="about-card-header">
+            <div class="pillar-icon pi-auto">&lt;/&gt;</div>
+            <span class="pillar-num">AUTOMATION DEV</span>
+          </div>
+          <h3 data-i18n="pillar2Title">Multi-Type Automation Development</h3>
+          <p data-i18n="pillar2Desc">
+            I develop custom automations across many domains to save time, connect platforms, and scale operations — from bots, business workflows, and data extraction to full Blender Python pipelines.
+          </p>
+          <ul class="about-list">
+            <li data-i18n="pillar2Item1">Custom bots and real-time alerts for Discord, WhatsApp, and Telegram</li>
+            <li data-i18n="pillar2Item2">REST APIs, webhooks, spreadsheets, CRMs, and end-to-end workflows</li>
+            <li data-i18n="pillar2Item3">Web scraping, monitoring, file processing, and media automation</li>
+            <li data-i18n="pillar2Item4">Blender Python (bpy) scripts for batch generation, export, and rendering</li>
+          </ul>
+        </article>
       </div>
-    </div>
-
-    <section class="grid" id="gallery">
-      <!-- Pack #2: 24 RPG Weapons -->
-      <article class="card" data-cat="pack">
-        <div class="card-stage">
-          <div class="card-overlay-top">
-            <span class="badge-cat b-pack">Pack #2 &bull; 24 Models</span>
-            <button class="btn-360" onclick="openInspector('glb/07_pack2_legendary_magma_sword.glb', '24 Tiered RPG & Simulator Weapons Pack', '220–312 tris/weapon • 1024px UV • Grip-centered')">360&deg; Inspector</button>
-          </div>
-          <model-viewer src="glb/07_pack2_legendary_magma_sword.glb" poster="renders/07_pack2_weapons_banner.png"
-            autoplay camera-controls auto-rotate rotation-per-second="22deg" shadow-intensity="1" exposure="1.2" loading="lazy"></model-viewer>
-        </div>
-        <div class="card-body">
-          <div class="card-title-row">
-            <h3>24 Tiered RPG &amp; Simulator Weapons</h3>
-            <span class="price-pill">$24.99</span>
-          </div>
-          <p>4 classes (Broad Sword, Anime Katana, Battle Axe, Pickaxe) &times; 6 rarity tiers (Common Iron to Void Galaxy). Built for Simulators &amp; RPGs.</p>
-          <div class="spec-chips">
-            <span class="spec">24 .FBX Models</span>
-            <span class="spec">220–312 Tris</span>
-            <span class="spec">24× 1024px UV</span>
-          </div>
-          <div class="card-footer">
-            <button class="cf-primary" onclick="openInspector('glb/07_pack2_legendary_magma_sword.glb', '24 Tiered RPG Weapons Pack', '220–312 tris/weapon • 6 Rarity Tiers')">Inspect 360&deg;</button>
-            <a class="cf-buy" href="https://davidson8337.gumroad.com/l/rxzlg" target="_blank">Buy on Gumroad &rarr;</a>
-          </div>
-        </div>
-      </article>
-
-      <!-- Pack #4: 24 Pets & Eggs (Dragon Hero) -->
-      <article class="card" data-cat="pack">
-        <div class="card-stage">
-          <div class="card-overlay-top">
-            <span class="badge-cat b-pack">Pack #4 &bull; 24 Models</span>
-            <button class="btn-360" onclick="openInspector('glb/11_pack4_mythic_cyber_dragon_pet.glb', '24 Tiered Simulator Pets & Hatching Eggs', '18 Pets + 6 Eggs • 6 Rarity Tiers • 1024px UV')">360&deg; Inspector</button>
-          </div>
-          <model-viewer src="glb/11_pack4_mythic_cyber_dragon_pet.glb" poster="renders/10_pack4_pets_eggs_banner.png"
-            autoplay camera-controls auto-rotate rotation-per-second="22deg" shadow-intensity="1" exposure="1.2" loading="lazy"></model-viewer>
-        </div>
-        <div class="card-body">
-          <div class="card-title-row">
-            <h3>24 Tiered Simulator Pets &amp; Eggs</h3>
-            <span class="price-pill">$24.99</span>
-          </div>
-          <p>18 blocky stylized pets (Cyber Cat, Mecha Dragon, Cyber Bear) + 6 matching Hatching Eggs across 6 progression rarities (Common to Void).</p>
-          <div class="spec-chips">
-            <span class="spec">18 Pets + 6 Eggs</span>
-            <span class="spec">Low-Poly Ready</span>
-            <span class="spec">24× 1024px UV</span>
-          </div>
-          <div class="card-footer">
-            <button class="cf-primary" onclick="openInspector('glb/11_pack4_mythic_cyber_dragon_pet.glb', 'Mythic Cyber Dragon Pet (Pack #4)', 'Stylized Pet Simulator • 1024px UV')">Inspect Dragon</button>
-            <button class="cf-buy" onclick="openInspector('glb/12_pack4_void_galaxy_egg.glb', 'Void Galaxy Hatching Egg (Pack #4)', 'Matching Rarity Egg • 1024px UV')">Inspect Egg 360&deg;</button>
-          </div>
-        </div>
-      </article>
-
-      <!-- Pack #3: Cyber & Streetwear UGC (Headphones Hero) -->
-      <article class="card" data-cat="ugc">
-        <div class="card-stage">
-          <div class="card-overlay-top">
-            <span class="badge-cat b-ugc">Pack #3 &bull; 8 UGC Items</span>
-            <button class="btn-360" onclick="openInspector('glb/09_pack3_cyber_headphones.glb', 'Cyber & Streetwear UGC Pack (8 Items)', '< 2,000 tris • 1024px UV • 1:1 Stud Scale')">360&deg; Inspector</button>
-          </div>
-          <model-viewer src="glb/09_pack3_cyber_headphones.glb" poster="renders/09_pack3_cyber_ugc_banner.png"
-            autoplay camera-controls auto-rotate rotation-per-second="22deg" shadow-intensity="1" exposure="1.2" loading="lazy"></model-viewer>
-        </div>
-        <div class="card-body">
-          <div class="card-title-row">
-            <h3>Cyber &amp; Streetwear UGC Pack</h3>
-            <span class="price-pill">$16.99</span>
-          </div>
-          <p>8 trending Roblox rigid accessories: 2× Neon Cyber Headphones, 2× Spiked Streetwear Crowns, 2× Checkered Bucket Hats, and 2× Cyber Blade Halos.</p>
-          <div class="spec-chips">
-            <span class="spec">8 .FBX UGC</span>
-            <span class="spec">&lt; 2k Tris</span>
-            <span class="spec">8× 1024px UV</span>
-          </div>
-          <div class="card-footer">
-            <button class="cf-primary" onclick="openInspector('glb/09_pack3_cyber_headphones.glb', 'Cyber Neon Headphones (Pack #3)', 'Over-Ear UGC • < 2k Tris')">Headphones 360&deg;</button>
-            <button class="cf-buy" onclick="openInspector('glb/10_pack3_spiked_crown.glb', 'Obsidian & Gold Spiked Crown (Pack #3)', 'Streetwear Crown UGC • < 2k Tris')">Crown 360&deg;</button>
-          </div>
-        </div>
-      </article>
-
-      <!-- Pack #1: Y2K & Grunge UGC -->
-      <article class="card" data-cat="ugc">
-        <div class="card-stage">
-          <div class="card-overlay-top">
-            <span class="badge-cat b-ugc">Pack #1 &bull; 6 UGC Items</span>
-            <button class="btn-360" onclick="openInspector('glb/08_pack1_y2k_cat_beanie.glb', 'Y2K & Grunge Roblox UGC Pack (6 Items)', '528–1,968 tris • 1024px UV • 1:1 Stud Scale')">360&deg; Inspector</button>
-          </div>
-          <model-viewer src="glb/08_pack1_y2k_cat_beanie.glb" poster="renders/08_pack1_y2k_banner.png"
-            autoplay camera-controls auto-rotate rotation-per-second="22deg" shadow-intensity="1" exposure="1.2" loading="lazy"></model-viewer>
-        </div>
-        <div class="card-body">
-          <div class="card-title-row">
-            <h3>Y2K &amp; Grunge Roblox UGC Pack</h3>
-            <span class="price-pill">$14.99</span>
-          </div>
-          <p>3× Striped Cat Ear Beanies (Noir, Crimson, Pastel Pink) with 3D metallic star &amp; piercing rings, Dark Devil Horns, Fallen Angel Halo, and Cyber Visor.</p>
-          <div class="spec-chips">
-            <span class="spec">6 .FBX UGC</span>
-            <span class="spec">&lt; 2k Tris</span>
-            <span class="spec">Published Live</span>
-          </div>
-          <div class="card-footer">
-            <button class="cf-primary" onclick="openInspector('glb/08_pack1_y2k_cat_beanie.glb', 'Y2K Striped Cat Beanie (Pack #1)', '1,928 tris • Knit UV Texture')">Inspect 360&deg;</button>
-            <a class="cf-buy" href="https://davidson8337.gumroad.com/l/gfxavu" target="_blank">Buy on Gumroad &rarr;</a>
-          </div>
-        </div>
-      </article>
-
-      <!-- Hero Prop: Cyber Arcane Relic Crate -->
-      <article class="card" data-cat="prop">
-        <div class="card-stage">
-          <div class="card-overlay-top">
-            <span class="badge-cat b-prop">Hero Prop &bull; 3,312 Tris</span>
-            <button class="btn-360" onclick="openInspector('glb/06_prop_cyber_relic_crate.glb', 'Cyber Arcane Relic Crate', '3,312 tris • Armored Sci-Fi / RPG Loot Box')">360&deg; Inspector</button>
-          </div>
-          <model-viewer src="glb/06_prop_cyber_relic_crate.glb" poster="renders/06_prop_cyber_relic_crate_1600x900.png"
-            autoplay camera-controls auto-rotate rotation-per-second="20deg" shadow-intensity="1" exposure="1.2" loading="lazy"></model-viewer>
-        </div>
-        <div class="card-body">
-          <div class="card-title-row">
-            <h3>Cyber Arcane Relic Crate</h3>
-            <span class="price-pill">Custom</span>
-          </div>
-          <p>Armored sci-fi/RPG loot crate with beveled titanium brackets, gold corner pillars, hydraulic side handles, and dual-tone glowing neon energy cores.</p>
-          <div class="spec-chips">
-            <span class="spec">3,312 Tris</span>
-            <span class="spec">PBR Metallic</span>
-            <span class="spec">Game Ready</span>
-          </div>
-          <div class="card-footer">
-            <button class="cf-primary" onclick="openInspector('glb/06_prop_cyber_relic_crate.glb', 'Cyber Arcane Relic Crate', '3,312 tris • Beveled Titanium & Neon')">Launch 360&deg; Studio</button>
-          </div>
-        </div>
-      </article>
-
-      <!-- Hero Prop: Animated Gothic Soul Lantern -->
-      <article class="card" data-cat="prop">
-        <div class="card-stage">
-          <div class="card-overlay-top">
-            <span class="badge-cat b-prop">Animated Prop &bull; 5,516 Tris</span>
-            <button class="btn-360" onclick="openInspector('glb/05_prop_gothic_soul_lantern.glb', 'Cursed Cathedral Soul Lantern (Animated)', '5,516 tris • Live Swinging Chain & Soul Flame')">360&deg; Inspector</button>
-          </div>
-          <model-viewer src="glb/05_prop_gothic_soul_lantern.glb" poster="renders/05_prop_gothic_soul_lantern_1600x900.png"
-            autoplay camera-controls auto-rotate rotation-per-second="20deg" shadow-intensity="1" exposure="1.2" loading="lazy"></model-viewer>
-        </div>
-        <div class="card-body">
-          <div class="card-title-row">
-            <h3>Cursed Cathedral Soul Lantern</h3>
-            <span class="price-pill">Animated</span>
-          </div>
-          <p>Twisted wrought-iron &amp; aged-brass gothic lantern swinging on forged iron chain links with a live animated floating cyan soul flame inside.</p>
-          <div class="spec-chips">
-            <span class="spec">5,516 Tris</span>
-            <span class="spec">Live Animation</span>
-            <span class="spec">Horror / RPG</span>
-          </div>
-          <div class="card-footer">
-            <button class="cf-primary" onclick="openInspector('glb/05_prop_gothic_soul_lantern.glb', 'Cursed Cathedral Soul Lantern', '5,516 tris • Animated Chain & Soul Flame')">Launch 360&deg; Studio</button>
-          </div>
-        </div>
-      </article>
-
-      <!-- Void Galaxy Hatching Egg Spotlight -->
-      <article class="card" data-cat="pack">
-        <div class="card-stage">
-          <div class="card-overlay-top">
-            <span class="badge-cat b-pack">Pack #4 Spotlight</span>
-            <button class="btn-360" onclick="openInspector('glb/12_pack4_void_galaxy_egg.glb', 'Void Galaxy Hatching Egg', 'Part of 24 Tiered Simulator Pets & Eggs Pack')">360&deg; Inspector</button>
-          </div>
-          <model-viewer src="glb/12_pack4_void_galaxy_egg.glb" poster="renders/10_pack4_pets_eggs_banner.png"
-            autoplay camera-controls auto-rotate rotation-per-second="24deg" shadow-intensity="1" exposure="1.25" loading="lazy"></model-viewer>
-        </div>
-        <div class="card-body">
-          <div class="card-title-row">
-            <h3>Void Galaxy Hatching Egg</h3>
-            <span class="price-pill">Tier 6</span>
-          </div>
-          <p>Endgame cosmic hatching egg with pedestal base, golden equatorial band, and glowing void crystal — included in the 24-piece Pets &amp; Eggs Pack.</p>
-          <div class="spec-chips">
-            <span class="spec">Simulator Ready</span>
-            <span class="spec">1024px Galaxy UV</span>
-          </div>
-          <div class="card-footer">
-            <button class="cf-primary" onclick="openInspector('glb/12_pack4_void_galaxy_egg.glb', 'Void Galaxy Hatching Egg', 'Tier 6 Void Rarity • 1024px UV')">Launch 360&deg; Studio</button>
-          </div>
-        </div>
-      </article>
-
-      <!-- Spiked Streetwear Crown Spotlight -->
-      <article class="card" data-cat="ugc">
-        <div class="card-stage">
-          <div class="card-overlay-top">
-            <span class="badge-cat b-ugc">Pack #3 Spotlight</span>
-            <button class="btn-360" onclick="openInspector('glb/10_pack3_spiked_crown.glb', 'Obsidian & Gold Spiked Crown', 'Roblox Rigid Hat Accessory • < 2k Tris')">360&deg; Inspector</button>
-          </div>
-          <model-viewer src="glb/10_pack3_spiked_crown.glb" poster="renders/09_pack3_cyber_ugc_banner.png"
-            autoplay camera-controls auto-rotate rotation-per-second="24deg" shadow-intensity="1" exposure="1.25" loading="lazy"></model-viewer>
-        </div>
-        <div class="card-body">
-          <div class="card-title-row">
-            <h3>Obsidian &amp; Gold Spiked Crown</h3>
-            <span class="price-pill">UGC</span>
-          </div>
-          <p>Sharp 8-peak dark-royalty crown with metallic gold trim and glowing crimson gems — included in the 8-piece Cyber &amp; Streetwear UGC Pack.</p>
-          <div class="spec-chips">
-            <span class="spec">HatAttachment</span>
-            <span class="spec">&lt; 2k Tris</span>
-          </div>
-          <div class="card-footer">
-            <button class="cf-primary" onclick="openInspector('glb/10_pack3_spiked_crown.glb', 'Obsidian & Gold Spiked Crown', '8-Peak UGC Crown • 1024px UV')">Launch 360&deg; Studio</button>
-          </div>
-        </div>
-      </article>
     </section>
 
-    <!-- USD Commission Rates -->
-    <div class="section-head" id="rates">
-      <div>
-        <h2>Custom Commissions (USD)</h2>
-        <p>Fast turnaround, clean Roblox topology, direct USD invoicing via PayPal or Wise.</p>
+    <!-- 3D Portfolio Gallery (Exact same 8 objects preserved) -->
+    <section class="portfolio-section" id="works-3d">
+      <span class="section-kicker" data-i18n="galleryKicker">02 / Interactive 3D Portfolio</span>
+      <div class="section-head">
+        <div>
+          <h2 data-i18n="galleryTitle">3D Projects Built in Blender</h2>
+          <p data-i18n="galleryDesc">Every object below is live in 360&deg; — orbit directly on any card or launch the fullscreen 3D Studio Inspector to examine topology, materials, and lighting.</p>
+        </div>
+        <div class="filter-bar" role="tablist" aria-label="Filter 3D works">
+          <button type="button" class="f-btn active" data-cat="all" data-i18n="filterAll">All (8)</button>
+          <button type="button" class="f-btn" data-cat="pack" data-i18n="filterPack">Game Packs</button>
+          <button type="button" class="f-btn" data-cat="ugc" data-i18n="filterUgc">UGC &amp; Accessories</button>
+          <button type="button" class="f-btn" data-cat="prop" data-i18n="filterProp">Hero Props</button>
+        </div>
       </div>
-    </div>
-    <section class="pricing-grid">
-      <div class="p-card">
-        <h3>Single UGC / Hero Prop</h3>
-        <div class="p-price">$30 – $55 <span>/ asset</span></div>
-        <ul>
-          <li>Custom 3D model (.FBX + .GLB + .BLEND)</li>
-          <li>Strictly under Roblox triangle limits</li>
-          <li>Custom 1024px UV PBR texture</li>
-          <li>24–48h delivery</li>
-        </ul>
+
+      <div class="grid-3d" id="gallery">
+        <!-- 01: Pack #2 — 24 RPG Weapons -->
+        <article class="card" data-cat="pack">
+          <div class="card-stage">
+            <div class="card-overlay-top">
+              <span class="badge-cat b-pack">Pack #2 &bull; 24 Models</span>
+              <button type="button" class="btn-360" onclick="openInspector('glb/07_pack2_legendary_magma_sword.glb', '24 Tiered RPG & Simulator Weapons Pack', 'Blender 3D • 220–312 tris/weapon • 1024px UV • Grip-centered')">360&deg; Studio</button>
+            </div>
+            <model-viewer src="glb/07_pack2_legendary_magma_sword.glb" poster="renders/07_pack2_weapons_banner.png"
+              autoplay camera-controls auto-rotate rotation-per-second="22deg" shadow-intensity="1" exposure="1.2" loading="lazy"></model-viewer>
+          </div>
+          <div class="card-body">
+            <div class="card-title-row">
+              <h3>24 Tiered RPG &amp; Simulator Weapons</h3>
+              <span class="card-index">01</span>
+            </div>
+            <p data-i18n="card1Desc">4 weapon classes (Broad Sword, Anime Katana, Battle Axe, Pickaxe) &times; 6 rarity tiers, modeled in Blender and exported through an automated pipeline.</p>
+            <div class="spec-chips">
+              <span class="spec">Blender 3D</span>
+              <span class="spec">24 Models</span>
+              <span class="spec">220–312 Tris</span>
+              <span class="spec">1024px UV PBR</span>
+            </div>
+            <div class="card-footer">
+              <button type="button" class="cf-primary" onclick="openInspector('glb/07_pack2_legendary_magma_sword.glb', '24 Tiered RPG Weapons Pack', 'Blender 3D • 220–312 tris/weapon • 6 Rarity Tiers')" data-i18n="btnInspect360">Inspect 360&deg;</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- 02: Pack #4 — 24 Pets & Eggs -->
+        <article class="card" data-cat="pack">
+          <div class="card-stage">
+            <div class="card-overlay-top">
+              <span class="badge-cat b-pack">Pack #4 &bull; 24 Models</span>
+              <button type="button" class="btn-360" onclick="openInspector('glb/11_pack4_mythic_cyber_dragon_pet.glb', '24 Tiered Simulator Pets & Hatching Eggs', 'Blender 3D • 18 Pets + 6 Eggs • 6 Rarity Tiers • 1024px UV')">360&deg; Studio</button>
+            </div>
+            <model-viewer src="glb/11_pack4_mythic_cyber_dragon_pet.glb" poster="renders/10_pack4_pets_eggs_banner.png"
+              autoplay camera-controls auto-rotate rotation-per-second="22deg" shadow-intensity="1" exposure="1.2" loading="lazy"></model-viewer>
+          </div>
+          <div class="card-body">
+            <div class="card-title-row">
+              <h3>24 Tiered Simulator Pets &amp; Eggs</h3>
+              <span class="card-index">02</span>
+            </div>
+            <p data-i18n="card2Desc">18 stylized blocky pets (Cyber Cat, Mecha Dragon, Cyber Bear) + 6 matching hatching eggs across 6 progression rarities with custom Blender UV textures.</p>
+            <div class="spec-chips">
+              <span class="spec">Blender 3D</span>
+              <span class="spec">18 Pets + 6 Eggs</span>
+              <span class="spec">Low-Poly</span>
+              <span class="spec">1024px UV</span>
+            </div>
+            <div class="card-footer">
+              <button type="button" class="cf-primary" onclick="openInspector('glb/11_pack4_mythic_cyber_dragon_pet.glb', 'Mythic Cyber Dragon Pet (Pack #4)', 'Blender 3D • Stylized Pet Simulator • 1024px UV')" data-i18n="btnInspectDragon">Inspect Dragon</button>
+              <button type="button" class="cf-secondary" onclick="openInspector('glb/12_pack4_void_galaxy_egg.glb', 'Void Galaxy Hatching Egg (Pack #4)', 'Blender 3D • Matching Rarity Egg • 1024px UV')" data-i18n="btnInspectEgg">Inspect Egg 360&deg;</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- 03: Pack #3 — Cyber & Streetwear UGC -->
+        <article class="card" data-cat="ugc">
+          <div class="card-stage">
+            <div class="card-overlay-top">
+              <span class="badge-cat b-ugc">Pack #3 &bull; 8 UGC Items</span>
+              <button type="button" class="btn-360" onclick="openInspector('glb/09_pack3_cyber_headphones.glb', 'Cyber & Streetwear UGC Pack (8 Items)', 'Blender 3D • < 2,000 tris • 1024px UV • 1:1 Stud Scale')">360&deg; Studio</button>
+            </div>
+            <model-viewer src="glb/09_pack3_cyber_headphones.glb" poster="renders/09_pack3_cyber_ugc_banner.png"
+              autoplay camera-controls auto-rotate rotation-per-second="22deg" shadow-intensity="1" exposure="1.2" loading="lazy"></model-viewer>
+          </div>
+          <div class="card-body">
+            <div class="card-title-row">
+              <h3>Cyber &amp; Streetwear UGC Pack</h3>
+              <span class="card-index">03</span>
+            </div>
+            <p data-i18n="card3Desc">8 rigid cyber &amp; streetwear UGC accessories: Neon Cyber Headphones, Spiked Crowns, Checkered Bucket Hats, and Cyber Blade Halos with PBR finish.</p>
+            <div class="spec-chips">
+              <span class="spec">Blender 3D</span>
+              <span class="spec">8 UGC Assets</span>
+              <span class="spec">&lt; 2k Tris</span>
+              <span class="spec">1024px UV</span>
+            </div>
+            <div class="card-footer">
+              <button type="button" class="cf-primary" onclick="openInspector('glb/09_pack3_cyber_headphones.glb', 'Cyber Neon Headphones (Pack #3)', 'Blender 3D • Over-Ear UGC • < 2k Tris')">Headphones 360&deg;</button>
+              <button type="button" class="cf-secondary" onclick="openInspector('glb/10_pack3_spiked_crown.glb', 'Obsidian & Gold Spiked Crown (Pack #3)', 'Blender 3D • Streetwear Crown UGC • < 2k Tris')">Crown 360&deg;</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- 04: Pack #1 — Y2K & Grunge UGC -->
+        <article class="card" data-cat="ugc">
+          <div class="card-stage">
+            <div class="card-overlay-top">
+              <span class="badge-cat b-ugc">Pack #1 &bull; 6 UGC Items</span>
+              <button type="button" class="btn-360" onclick="openInspector('glb/08_pack1_y2k_cat_beanie.glb', 'Y2K & Grunge Roblox UGC Pack (6 Items)', 'Blender 3D • 528–1,968 tris • 1024px UV • 1:1 Stud Scale')">360&deg; Studio</button>
+            </div>
+            <model-viewer src="glb/08_pack1_y2k_cat_beanie.glb" poster="renders/08_pack1_y2k_banner.png"
+              autoplay camera-controls auto-rotate rotation-per-second="22deg" shadow-intensity="1" exposure="1.2" loading="lazy"></model-viewer>
+          </div>
+          <div class="card-body">
+            <div class="card-title-row">
+              <h3>Y2K &amp; Grunge Roblox UGC Pack</h3>
+              <span class="card-index">04</span>
+            </div>
+            <p data-i18n="card4Desc">3&times; Striped Cat Ear Beanies with metallic stars &amp; 3D piercings, Dark Devil Horns, Fallen Angel Halo, and Cyber Visor — optimized for catalog specs.</p>
+            <div class="spec-chips">
+              <span class="spec">Blender 3D</span>
+              <span class="spec">6 UGC Assets</span>
+              <span class="spec">&lt; 2k Tris</span>
+              <span class="spec">Knit UV Map</span>
+            </div>
+            <div class="card-footer">
+              <button type="button" class="cf-primary" onclick="openInspector('glb/08_pack1_y2k_cat_beanie.glb', 'Y2K Striped Cat Beanie (Pack #1)', 'Blender 3D • 1,928 tris • Knit UV Texture')" data-i18n="btnInspect360">Inspect 360&deg;</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- 05: Hero Prop — Cyber Arcane Relic Crate -->
+        <article class="card" data-cat="prop">
+          <div class="card-stage">
+            <div class="card-overlay-top">
+              <span class="badge-cat b-prop">Hero Prop &bull; 3,312 Tris</span>
+              <button type="button" class="btn-360" onclick="openInspector('glb/06_prop_cyber_relic_crate.glb', 'Cyber Arcane Relic Crate', 'Blender 3D • 3,312 tris • Armored Sci-Fi / RPG Loot Box')">360&deg; Studio</button>
+            </div>
+            <model-viewer src="glb/06_prop_cyber_relic_crate.glb" poster="renders/06_prop_cyber_relic_crate_1600x900.png"
+              autoplay camera-controls auto-rotate rotation-per-second="20deg" shadow-intensity="1" exposure="1.2" loading="lazy"></model-viewer>
+          </div>
+          <div class="card-body">
+            <div class="card-title-row">
+              <h3>Cyber Arcane Relic Crate</h3>
+              <span class="card-index">05</span>
+            </div>
+            <p data-i18n="card5Desc">Armored sci-fi/RPG loot crate with beveled titanium brackets, gold corner pillars, hydraulic side handles, and glowing dual-tone neon energy cores.</p>
+            <div class="spec-chips">
+              <span class="spec">Blender 3D</span>
+              <span class="spec">3,312 Tris</span>
+              <span class="spec">PBR Metallic</span>
+              <span class="spec">Hard-Surface</span>
+            </div>
+            <div class="card-footer">
+              <button type="button" class="cf-primary" onclick="openInspector('glb/06_prop_cyber_relic_crate.glb', 'Cyber Arcane Relic Crate', 'Blender 3D • 3,312 tris • Beveled Titanium & Neon')" data-i18n="btnOpenStudio">Open 360&deg; Studio</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- 06: Hero Prop — Cursed Cathedral Soul Lantern -->
+        <article class="card" data-cat="prop">
+          <div class="card-stage">
+            <div class="card-overlay-top">
+              <span class="badge-cat b-prop">Animated Prop &bull; 5,516 Tris</span>
+              <button type="button" class="btn-360" onclick="openInspector('glb/05_prop_gothic_soul_lantern.glb', 'Cursed Cathedral Soul Lantern (Animated)', 'Blender 3D • 5,516 tris • Live Swinging Chain & Soul Flame')">360&deg; Studio</button>
+            </div>
+            <model-viewer src="glb/05_prop_gothic_soul_lantern.glb" poster="renders/05_prop_gothic_soul_lantern_1600x900.png"
+              autoplay camera-controls auto-rotate rotation-per-second="20deg" shadow-intensity="1" exposure="1.2" loading="lazy"></model-viewer>
+          </div>
+          <div class="card-body">
+            <div class="card-title-row">
+              <h3>Cursed Cathedral Soul Lantern</h3>
+              <span class="card-index">06</span>
+            </div>
+            <p data-i18n="card6Desc">Twisted wrought-iron &amp; aged-brass gothic lantern swinging on forged chains with real-time animation and a floating cyan soul flame inside.</p>
+            <div class="spec-chips">
+              <span class="spec">Blender 3D</span>
+              <span class="spec">5,516 Tris</span>
+              <span class="spec">Animated</span>
+              <span class="spec">Horror / RPG</span>
+            </div>
+            <div class="card-footer">
+              <button type="button" class="cf-primary" onclick="openInspector('glb/05_prop_gothic_soul_lantern.glb', 'Cursed Cathedral Soul Lantern', 'Blender 3D • 5,516 tris • Animated Chain & Soul Flame')" data-i18n="btnOpenStudio">Open 360&deg; Studio</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- 07: Void Galaxy Hatching Egg Spotlight -->
+        <article class="card" data-cat="pack">
+          <div class="card-stage">
+            <div class="card-overlay-top">
+              <span class="badge-cat b-pack">Pack #4 Spotlight</span>
+              <button type="button" class="btn-360" onclick="openInspector('glb/12_pack4_void_galaxy_egg.glb', 'Void Galaxy Hatching Egg', 'Blender 3D • Tier 6 Void Rarity • 1024px Galaxy UV')">360&deg; Studio</button>
+            </div>
+            <model-viewer src="glb/12_pack4_void_galaxy_egg.glb" poster="renders/10_pack4_pets_eggs_banner.png"
+              autoplay camera-controls auto-rotate rotation-per-second="24deg" shadow-intensity="1" exposure="1.25" loading="lazy"></model-viewer>
+          </div>
+          <div class="card-body">
+            <div class="card-title-row">
+              <h3>Void Galaxy Hatching Egg</h3>
+              <span class="card-index">07</span>
+            </div>
+            <p data-i18n="card7Desc">Endgame cosmic hatching egg with sculpted pedestal, golden equatorial band, and glowing void crystal — featured piece from the Pets &amp; Eggs collection.</p>
+            <div class="spec-chips">
+              <span class="spec">Blender 3D</span>
+              <span class="spec">Tier 6 Void</span>
+              <span class="spec">1024px Galaxy UV</span>
+            </div>
+            <div class="card-footer">
+              <button type="button" class="cf-primary" onclick="openInspector('glb/12_pack4_void_galaxy_egg.glb', 'Void Galaxy Hatching Egg', 'Blender 3D • Tier 6 Void Rarity • 1024px UV')" data-i18n="btnOpenStudio">Open 360&deg; Studio</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- 08: Obsidian & Gold Spiked Crown Spotlight -->
+        <article class="card" data-cat="ugc">
+          <div class="card-stage">
+            <div class="card-overlay-top">
+              <span class="badge-cat b-ugc">Pack #3 Spotlight</span>
+              <button type="button" class="btn-360" onclick="openInspector('glb/10_pack3_spiked_crown.glb', 'Obsidian & Gold Spiked Crown', 'Blender 3D • Roblox Rigid Hat Accessory • < 2k Tris')">360&deg; Studio</button>
+            </div>
+            <model-viewer src="glb/10_pack3_spiked_crown.glb" poster="renders/09_pack3_cyber_ugc_banner.png"
+              autoplay camera-controls auto-rotate rotation-per-second="24deg" shadow-intensity="1" exposure="1.25" loading="lazy"></model-viewer>
+          </div>
+          <div class="card-body">
+            <div class="card-title-row">
+              <h3>Obsidian &amp; Gold Spiked Crown</h3>
+              <span class="card-index">08</span>
+            </div>
+            <p data-i18n="card8Desc">Sharp 8-peak dark-royalty crown with metallic gold trim and glowing crimson gems — modeled to exact HatAttachment proportions.</p>
+            <div class="spec-chips">
+              <span class="spec">Blender 3D</span>
+              <span class="spec">HatAttachment</span>
+              <span class="spec">&lt; 2k Tris</span>
+            </div>
+            <div class="card-footer">
+              <button type="button" class="cf-primary" onclick="openInspector('glb/10_pack3_spiked_crown.glb', 'Obsidian & Gold Spiked Crown', 'Blender 3D • 8-Peak UGC Crown • 1024px UV')" data-i18n="btnOpenStudio">Open 360&deg; Studio</button>
+            </div>
+          </div>
+        </article>
       </div>
-      <div class="p-card featured">
-        <h3>Tiered Game Pack (12–24 Assets)</h3>
-        <div class="p-price">$160 – $350 <span>/ bundle</span></div>
-        <ul>
-          <li>Weapons, Tools, Pets, Eggs, or Props</li>
-          <li>Consistent 6-tier rarity progression</li>
-          <li>100% exclusive commercial rights</li>
-          <li>Studio showcase banner included</li>
-        </ul>
+    </section>
+
+    <!-- Automations Portfolio Section -->
+    <section class="portfolio-section" id="automations">
+      <span class="section-kicker k-cyan" data-i18n="autoKicker">03 / Engineering &amp; Automations</span>
+      <div class="section-head">
+        <div>
+          <h2 data-i18n="autoTitle">Multi-Purpose Automation Development</h2>
+          <p data-i18n="autoDesc">Beyond 3D work in Blender, I build custom scripts, bots, integrations, and automated systems that eliminate repetitive tasks and accelerate creative &amp; business workflows.</p>
+        </div>
       </div>
-      <div class="p-card">
-        <h3>Full UGC Brand Collection</h3>
-        <div class="p-price">$120 – $220 <span>/ 6 items</span></div>
-        <ul>
-          <li>Trending Y2K / Cyber / Streetwear styles</li>
-          <li>Multiple recolor texture variants</li>
-          <li>1:1 Roblox Stud scale &amp; AFT-ready</li>
-          <li>50% upfront / 50% on approval</li>
-        </ul>
+
+      <div class="auto-bento">
+        <!-- Featured Wide Card: Blender + Python Automation -->
+        <article class="auto-card wide">
+          <div>
+            <div class="auto-meta">
+              <span data-i18n="auto1Tag">Featured • 3D Pipeline</span>
+              <span>AUTO // 01</span>
+            </div>
+            <h3 data-i18n="auto1Title">3D Pipeline Automation in Blender (Python / bpy)</h3>
+            <p data-i18n="auto1Desc">
+              Custom scripts automating procedural asset variations, triangle-count validation, batch .FBX and .GLB exports, automated preview/banner renders, and promo video assembly.
+            </p>
+            <div class="auto-chips">
+              <span class="a-chip">Python</span>
+              <span class="a-chip">Blender API (bpy)</span>
+              <span class="a-chip">Batch Export .GLB/.FBX</span>
+              <span class="a-chip">Auto-Render</span>
+            </div>
+          </div>
+
+          <div class="terminal-box" aria-label="Automated Blender pipeline example">
+            <div class="terminal-bar">
+              <div class="term-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+              <span>pipeline_runner.py</span>
+            </div>
+            <div class="terminal-body">
+              <div><span class="t-comment"># Blender + Automation Pipeline</span></div>
+              <div><span class="t-key">for</span> asset <span class="t-key">in</span> <span class="t-fn">scan_projects</span>(<span class="t-str">"./assets"</span>):</div>
+              <div>&nbsp;&nbsp;<span class="t-fn">validate_topology</span>(asset, max_tris=2000)</div>
+              <div>&nbsp;&nbsp;<span class="t-fn">export_glb_fbx</span>(asset, uv_size=1024)</div>
+              <div>&nbsp;&nbsp;<span class="t-fn">render_turntable_and_notify</span>(webhook)</div>
+              <div style="margin-top:6px"><span class="t-ok" data-i18n="termStatus">✓ 62 assets processed • 0 errors • deploy ready</span></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 02: Bots & Messaging -->
+        <article class="auto-card">
+          <div class="auto-meta">
+            <span data-i18n="auto2Tag">Messaging &amp; Communities</span>
+            <span>AUTO // 02</span>
+          </div>
+          <h3 data-i18n="auto2Title">Discord, WhatsApp &amp; Telegram Bots</h3>
+          <p data-i18n="auto2Desc">
+            Tailored bots for customer support, moderation, real-time alerts, scheduled reports, interactive slash commands, and external database or API integrations.
+          </p>
+          <div class="auto-chips">
+            <span class="a-chip">Discord Bots</span>
+            <span class="a-chip">WhatsApp / Telegram</span>
+            <span class="a-chip">Webhooks</span>
+            <span class="a-chip">Schedulers</span>
+          </div>
+        </article>
+
+        <!-- Card 03: APIs & Workflows -->
+        <article class="auto-card">
+          <div class="auto-meta">
+            <span data-i18n="auto3Tag">Systems &amp; Integrations</span>
+            <span>AUTO // 03</span>
+          </div>
+          <h3 data-i18n="auto3Title">API Integrations &amp; Business Workflows</h3>
+          <p data-i18n="auto3Desc">
+            Connecting platforms, CRMs, spreadsheets, payment gateways, and cloud tools — automating onboarding, data sync, and end-to-end operational routines.
+          </p>
+          <div class="auto-chips">
+            <span class="a-chip">REST APIs</span>
+            <span class="a-chip">n8n / Workflows</span>
+            <span class="a-chip">Node.js &amp; Python</span>
+            <span class="a-chip">Webhooks</span>
+          </div>
+        </article>
+
+        <!-- Card 04: Scraping & Data -->
+        <article class="auto-card">
+          <div class="auto-meta">
+            <span data-i18n="auto4Tag">Data &amp; Monitoring</span>
+            <span>AUTO // 04</span>
+          </div>
+          <h3 data-i18n="auto4Title">Web Scraping, Data Extraction &amp; RPA</h3>
+          <p data-i18n="auto4Desc">
+            Automated bots for structured data collection, price and inventory monitoring, browser form automation, and scheduled CSV, JSON, or spreadsheet reports.
+          </p>
+          <div class="auto-chips">
+            <span class="a-chip">Playwright / Selenium</span>
+            <span class="a-chip">JSON / CSV / Sheets</span>
+            <span class="a-chip">24/7 Monitoring</span>
+          </div>
+        </article>
+
+        <!-- Card 05: Media & Deployment -->
+        <article class="auto-card">
+          <div class="auto-meta">
+            <span data-i18n="auto5Tag">Media &amp; Infrastructure</span>
+            <span>AUTO // 05</span>
+          </div>
+          <h3 data-i18n="auto5Title">Media, Video &amp; Deployment Automation</h3>
+          <p data-i18n="auto5Desc">
+            Automated short-form video editing and batch image pipelines paired with containerized Docker &amp; Nginx deployments on self-hosted VPS infrastructure.
+          </p>
+          <div class="auto-chips">
+            <span class="a-chip">FFmpeg / Python</span>
+            <span class="a-chip">Docker &amp; Nginx</span>
+            <span class="a-chip">VPS / Dokploy</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Tech Stack Section -->
+    <section class="portfolio-section" id="stack">
+      <span class="section-kicker k-indigo" data-i18n="stackKicker">04 / Tools &amp; Technologies</span>
+      <div class="section-head">
+        <div>
+          <h2 data-i18n="stackTitle">Core Stack</h2>
+          <p data-i18n="stackDesc">The daily toolkit I rely on to ship projects from scratch — whether sculpting in 3D or deploying custom automations to production.</p>
+        </div>
+      </div>
+
+      <div class="stack-grid">
+        <div class="stack-box">
+          <h3><span class="stack-dot" style="background:var(--blender)"></span><span data-i18n="stack1Title">3D &amp; Visual</span></h3>
+          <div class="stack-pills">
+            <span class="s-pill">Blender</span>
+            <span class="s-pill">Low-Poly &amp; Hard-Surface</span>
+            <span class="s-pill">UV Unwrapping</span>
+            <span class="s-pill">PBR Texturing</span>
+            <span class="s-pill">3D Animation</span>
+            <span class="s-pill">Roblox Studio</span>
+            <span class="s-pill">glTF / GLB / FBX</span>
+          </div>
+        </div>
+
+        <div class="stack-box">
+          <h3><span class="stack-dot" style="background:var(--cyan)"></span><span data-i18n="stack2Title">Automations &amp; Code</span></h3>
+          <div class="stack-pills">
+            <span class="s-pill">Python</span>
+            <span class="s-pill">Blender Python (bpy)</span>
+            <span class="s-pill">JavaScript / Node.js</span>
+            <span class="s-pill">Bots (Discord / WA / TG)</span>
+            <span class="s-pill">REST APIs &amp; Webhooks</span>
+            <span class="s-pill">Web Scraping / RPA</span>
+            <span class="s-pill">n8n / Workflows</span>
+          </div>
+        </div>
+
+        <div class="stack-box">
+          <h3><span class="stack-dot" style="background:var(--indigo)"></span><span data-i18n="stack3Title">Web &amp; Infrastructure</span></h3>
+          <div class="stack-pills">
+            <span class="s-pill">HTML / CSS / JS</span>
+            <span class="s-pill">WebGL / model-viewer</span>
+            <span class="s-pill">Docker</span>
+            <span class="s-pill">Nginx</span>
+            <span class="s-pill">VPS / Dokploy</span>
+            <span class="s-pill">Git &amp; GitHub</span>
+            <span class="s-pill">FFmpeg</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section class="portfolio-section" id="contact">
+      <div class="contact-panel">
+        <div>
+          <span class="section-kicker k-cyan" data-i18n="contactKicker">05 / Contact</span>
+          <h2 data-i18n="contactTitle">Have a 3D project or custom automation in mind?</h2>
+          <p data-i18n="contactDesc">
+            I am open for freelance collaborations, custom Blender 3D assets, and tailored automation systems. Reach out with your idea and let&apos;s build it together.
+          </p>
+        </div>
+
+        <div class="contact-cards">
+          <button type="button" class="contact-item" onclick="copyHandle('.davidnunes')">
+            <div>
+              <span class="ci-label" data-i18n="contactHandleLabel">Discord</span>
+              <span class="ci-val">.davidnunes</span>
+            </div>
+            <span class="ci-action" data-i18n="copyBtn">Copy ↗</span>
+          </button>
+
+          <a class="contact-item" href="https://davidson8337.gumroad.com/l/rxzlg" target="_blank" rel="noopener noreferrer">
+            <div>
+              <span class="ci-label" data-i18n="contactArchiveLabel">3D Archive &amp; Packs</span>
+              <span class="ci-val">Gumroad Portfolio</span>
+            </div>
+            <span class="ci-action" data-i18n="openBtn">Open ↗</span>
+          </a>
+
+          <a class="contact-item" href="#works-3d">
+            <div>
+              <span class="ci-label" data-i18n="contactExploreLabel">Live Inspection</span>
+              <span class="ci-val" data-i18n="contactExploreVal">Explore 8 Objects in 360&deg;</span>
+            </div>
+            <span class="ci-action">&uarr;</span>
+          </a>
+        </div>
       </div>
     </section>
   </main>
 
-  <!-- Fullscreen 360° Pro Studio Inspector Modal -->
-  <div class="modal" id="inspectorModal" onclick="if(event.target===this) closeInspector()">
-    <div class="modal-shell">
-      <div class="modal-bar">
-        <div>
-          <div class="modal-title" id="insTitle">360&deg; Studio Inspector</div>
-          <div style="font-size:12px;color:var(--muted)" id="insSpecs">Drag to rotate • Scroll to zoom</div>
-        </div>
-        <div class="modal-controls">
-          <button class="ctrl-btn active" id="btnAutoRot" onclick="toggleAutoRotate()">Auto-Rotate: ON</button>
-          <button class="ctrl-btn" onclick="setExposure(1.0)">Dark Mood</button>
-          <button class="ctrl-btn" onclick="setExposure(1.45)">Bright Studio</button>
-          <button class="ctrl-btn" onclick="resetCam()">Reset View</button>
-          <button class="ctrl-btn ctrl-close" onclick="closeInspector()">Close &times;</button>
-        </div>
-      </div>
-      <div class="modal-stage">
-        <model-viewer id="insViewer" src="" autoplay camera-controls auto-rotate rotation-per-second="20deg"
-          shadow-intensity="1.2" exposure="1.2"></model-viewer>
-      </div>
-      <div class="modal-bottom-bar">
-        <span>Left-Drag: Orbit 360&deg; &bull; Right-Drag: Pan &bull; Scroll: Zoom</span>
-        <div class="speed-wrap">
-          <label for="rotSpeed">Spin Speed:</label>
-          <input id="rotSpeed" type="range" min="0" max="60" value="20" oninput="setSpinSpeed(this.value)" />
-        </div>
-      </div>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div><strong>davidbloxx</strong> &bull; <span data-i18n="footerTag">Portfolio — Blender 3D Artist &amp; Automation Developer</span></div>
+      <div data-i18n="footerTech">Built with Blender 3D, WebGL 360&deg; &amp; Python Pipelines</div>
     </div>
-  </div>
-
-  <footer class="container">
-    <div><strong>davidbloxx</strong> &bull; Blender 3D Asset &amp; UGC Studio</div>
-    <div>Payments: PayPal Invoice &bull; Wise (USD) &bull; BuiltByBit &bull; Gumroad</div>
   </footer>
 
+  <!-- Fullscreen 360° Pro Studio Inspector (<dialog> with modern light-dismiss + scroll containment) -->
+  <dialog class="inspector-dialog" id="inspectorModal" closedby="any" aria-labelledby="insTitle">
+    <div class="modal-bar">
+      <div>
+        <div class="modal-title" id="insTitle">360&deg; Studio Inspector</div>
+        <div class="modal-specs" id="insSpecs">Drag to rotate • Scroll to zoom</div>
+      </div>
+      <div class="modal-controls">
+        <button type="button" class="ctrl-btn active" id="btnAutoRot" onclick="toggleAutoRotate()">Auto-Rotate: ON</button>
+        <button type="button" class="ctrl-btn" onclick="setExposure(1.0)" data-i18n="btnDarkMood">Dark Mood</button>
+        <button type="button" class="ctrl-btn" onclick="setExposure(1.45)" data-i18n="btnBrightStudio">Bright Studio</button>
+        <button type="button" class="ctrl-btn" onclick="resetCam()" data-i18n="btnResetView">Reset View</button>
+        <button type="button" class="ctrl-btn ctrl-close" onclick="closeInspector()" data-i18n="btnClose">Close &times;</button>
+      </div>
+    </div>
+    <div class="modal-stage">
+      <model-viewer id="insViewer" src="" autoplay camera-controls auto-rotate rotation-per-second="20deg"
+        shadow-intensity="1.2" exposure="1.2"></model-viewer>
+    </div>
+    <div class="modal-bottom-bar">
+      <span data-i18n="modalControlsHint">Left-Drag: Orbit 360&deg; • Right-Drag: Pan • Scroll: Zoom</span>
+      <div class="speed-wrap">
+        <label for="rotSpeed" data-i18n="spinSpeedLabel">Spin Speed:</label>
+        <input id="rotSpeed" type="range" min="0" max="60" value="20" oninput="setSpinSpeed(this.value)" />
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
   <script>
-    // Hero Stage Switcher
+    // --- Translations (EN primary always, PT secondary toggle) ---
+    const I18N = {
+      en: {
+        pageTitle: 'davidbloxx — Portfolio | Blender 3D Artist & Automation Developer',
+        brandSub: 'Blender 3D & Automations',
+        navAbout: 'About',
+        nav3d: '3D Works',
+        navAuto: 'Automations',
+        navStack: 'Stack',
+        navContact: 'Contact',
+        heroBadge: 'Available for freelance & custom projects',
+        heroRole: 'Blender 3D Artist & Automation Developer',
+        heroTitle: 'I craft worlds in <span class="accent-blender">Blender 3D</span> and build custom <span class="accent-auto">automations</span>.',
+        heroLead: 'Combining <strong>optimized 3D modeling in Blender</strong> (game assets, UGC, props, and interactive scenes) with <strong>multi-purpose automation development</strong> — from bots, API integrations, and web scraping to Python pipelines that eliminate manual work and scale production.',
+        heroBtn3d: 'Explore 3D Works',
+        heroBtnAuto: 'View Automations',
+        metric1: 'Blender 3D Models',
+        metric2: 'Live WebGL Showcase',
+        metric3: 'Automated Pipelines',
+        stageHint: 'ORBIT • ZOOM',
+        aboutKicker: '01 / Profile & Specialties',
+        aboutTitle: 'Blender 3D Craft + Automation Engineering',
+        aboutDesc: 'Two complementary disciplines in one workflow: high-impact 3D visuals paired with smart systems that automate complex, repetitive processes.',
+        pillar1Title: '3D Modeling & Assets in Blender',
+        pillar1Desc: 'I build stylized, game-ready 3D models in Blender focused on clean topology, strong silhouettes, strict triangle budgets, and custom 1024px UV PBR textures — ready for Roblox Studio, game engines, and interactive WebGL.',
+        pillar1Item1: 'Low-poly & hard-surface modeling in Blender (.blend, .fbx, and .glb)',
+        pillar1Item2: 'UV unwrapping, custom PBR texturing, and emissive materials',
+        pillar1Item3: 'UGC accessories, tiered RPG/Simulator packs, hero props & animations',
+        pillar1Item4: 'Mesh optimization and 1:1 scale for smooth real-time performance',
+        pillar2Title: 'Multi-Type Automation Development',
+        pillar2Desc: 'I develop custom automations across many domains to save time, connect platforms, and scale operations — from bots, business workflows, and data extraction to full Blender Python pipelines.',
+        pillar2Item1: 'Custom bots and real-time alerts for Discord, WhatsApp, and Telegram',
+        pillar2Item2: 'REST APIs, webhooks, spreadsheets, CRMs, and end-to-end workflows',
+        pillar2Item3: 'Web scraping, monitoring, file processing, and media automation',
+        pillar2Item4: 'Blender Python (bpy) scripts for batch generation, export, and rendering',
+        galleryKicker: '02 / Interactive 3D Portfolio',
+        galleryTitle: '3D Projects Built in Blender',
+        galleryDesc: 'Every object below is live in 360° — orbit directly on any card or launch the fullscreen 3D Studio Inspector to examine topology, materials, and lighting.',
+        filterAll: 'All (8)',
+        filterPack: 'Game Packs',
+        filterUgc: 'UGC & Accessories',
+        filterProp: 'Hero Props',
+        card1Desc: '4 weapon classes (Broad Sword, Anime Katana, Battle Axe, Pickaxe) × 6 rarity tiers, modeled in Blender and exported through an automated pipeline.',
+        card2Desc: '18 stylized blocky pets (Cyber Cat, Mecha Dragon, Cyber Bear) + 6 matching hatching eggs across 6 progression rarities with custom Blender UV textures.',
+        card3Desc: '8 rigid cyber & streetwear UGC accessories: Neon Cyber Headphones, Spiked Crowns, Checkered Bucket Hats, and Cyber Blade Halos with PBR finish.',
+        card4Desc: '3× Striped Cat Ear Beanies with metallic stars & 3D piercings, Dark Devil Horns, Fallen Angel Halo, and Cyber Visor — optimized for catalog specs.',
+        card5Desc: 'Armored sci-fi/RPG loot crate with beveled titanium brackets, gold corner pillars, hydraulic side handles, and glowing dual-tone neon energy cores.',
+        card6Desc: 'Twisted wrought-iron & aged-brass gothic lantern swinging on forged chains with real-time animation and a floating cyan soul flame inside.',
+        card7Desc: 'Endgame cosmic hatching egg with sculpted pedestal, golden equatorial band, and glowing void crystal — featured piece from the Pets & Eggs collection.',
+        card8Desc: 'Sharp 8-peak dark-royalty crown with metallic gold trim and glowing crimson gems — modeled to exact HatAttachment proportions.',
+        btnInspect360: 'Inspect 360°',
+        btnInspectDragon: 'Inspect Dragon',
+        btnInspectEgg: 'Inspect Egg 360°',
+        btnOpenStudio: 'Open 360° Studio',
+        autoKicker: '03 / Engineering & Automations',
+        autoTitle: 'Multi-Purpose Automation Development',
+        autoDesc: 'Beyond 3D work in Blender, I build custom scripts, bots, integrations, and automated systems that eliminate repetitive tasks and accelerate creative & business workflows.',
+        auto1Tag: 'Featured • 3D Pipeline',
+        auto1Title: '3D Pipeline Automation in Blender (Python / bpy)',
+        auto1Desc: 'Custom scripts automating procedural asset variations, triangle-count validation, batch .FBX and .GLB exports, automated preview/banner renders, and promo video assembly.',
+        termStatus: '✓ 62 assets processed • 0 errors • deploy ready',
+        auto2Tag: 'Messaging & Communities',
+        auto2Title: 'Discord, WhatsApp & Telegram Bots',
+        auto2Desc: 'Tailored bots for customer support, moderation, real-time alerts, scheduled reports, interactive slash commands, and external database or API integrations.',
+        auto3Tag: 'Systems & Integrations',
+        auto3Title: 'API Integrations & Business Workflows',
+        auto3Desc: 'Connecting platforms, CRMs, spreadsheets, payment gateways, and cloud tools — automating onboarding, data sync, and end-to-end operational routines.',
+        auto4Tag: 'Data & Monitoring',
+        auto4Title: 'Web Scraping, Data Extraction & RPA',
+        auto4Desc: 'Automated bots for structured data collection, price and inventory monitoring, browser form automation, and scheduled CSV, JSON, or spreadsheet reports.',
+        auto5Tag: 'Media & Infrastructure',
+        auto5Title: 'Media, Video & Deployment Automation',
+        auto5Desc: 'Automated short-form video editing and batch image pipelines paired with containerized Docker & Nginx deployments on self-hosted VPS infrastructure.',
+        stackKicker: '04 / Tools & Technologies',
+        stackTitle: 'Core Stack',
+        stackDesc: 'The daily toolkit I rely on to ship projects from scratch — whether sculpting in 3D or deploying custom automations to production.',
+        stack1Title: '3D & Visual',
+        stack2Title: 'Automations & Code',
+        stack3Title: 'Web & Infrastructure',
+        contactKicker: '05 / Contact',
+        contactTitle: 'Have a 3D project or custom automation in mind?',
+        contactDesc: "I am open for freelance collaborations, custom Blender 3D assets, and tailored automation systems. Reach out with your idea and let's build it together.",
+        contactHandleLabel: 'Discord',
+        copyBtn: 'Copy ↗',
+        contactArchiveLabel: '3D Archive & Packs',
+        openBtn: 'Open ↗',
+        contactExploreLabel: 'Live Inspection',
+        contactExploreVal: 'Explore 8 Objects in 360°',
+        footerTag: 'Portfolio — Blender 3D Artist & Automation Developer',
+        footerTech: 'Built with Blender 3D, WebGL 360° & Python Pipelines',
+        btnDarkMood: 'Dark Mood',
+        btnBrightStudio: 'Bright Studio',
+        btnResetView: 'Reset View',
+        btnClose: 'Close ×',
+        modalControlsHint: 'Left-Drag: Orbit 360° • Right-Drag: Pan • Scroll: Zoom',
+        spinSpeedLabel: 'Spin Speed:',
+        copiedToast: 'Copied to clipboard: '
+      },
+      pt: {
+        pageTitle: 'davidbloxx — Portfólio | Blender 3D & Desenvolvedor de Automações',
+        brandSub: 'Blender 3D & Automações',
+        navAbout: 'Sobre',
+        nav3d: 'Projetos 3D',
+        navAuto: 'Automações',
+        navStack: 'Stack',
+        navContact: 'Contato',
+        heroBadge: 'Disponível para projetos & freelas',
+        heroRole: 'Artista 3D no Blender & Dev de Automações',
+        heroTitle: 'Crio mundos em <span class="accent-blender">Blender 3D</span> e construo <span class="accent-auto">automações</span> sob medida.',
+        heroLead: 'Uno <strong>modelagem 3D otimizada no Blender</strong> (assets, UGC, props e cenas interativas) com <strong>desenvolvimento de automações de vários tipos</strong> — de bots, integrações de APIs e scraping a pipelines em Python que eliminam trabalho manual e escalam produção.',
+        heroBtn3d: 'Explorar Projetos 3D',
+        heroBtnAuto: 'Ver Automações',
+        metric1: 'Modelos no Blender',
+        metric2: 'Inspeção WebGL ao Vivo',
+        metric3: 'Pipelines Automatizados',
+        stageHint: 'GIRAR • ZOOM',
+        aboutKicker: '01 / Perfil & Especialidades',
+        aboutTitle: 'Arte 3D no Blender + Engenharia de Automação',
+        aboutDesc: 'Duas áreas complementares no mesmo fluxo de trabalho: visual de alto impacto em 3D e sistemas inteligentes que automatizam tarefas complexas.',
+        pillar1Title: 'Modelagem & Assets 3D no Blender',
+        pillar1Desc: 'Desenvolvo modelos 3D estilizados e game-ready no Blender com foco em silhueta forte, topologia limpa, baixo custo de triângulos e texturas UV PBR em 1024px — prontos para Roblox Studio, engines e WebGL interativo.',
+        pillar1Item1: 'Modelagem low-poly e hard-surface no Blender (.blend, .fbx e .glb)',
+        pillar1Item2: 'UV Unwrapping, texturização PBR customizada e materiais emissivos',
+        pillar1Item3: 'Acessórios UGC, packs completos de RPG/Simulators, props e animações',
+        pillar1Item4: 'Otimização de malha e escala 1:1 para performance em tempo real',
+        pillar2Title: 'Desenvolvimento de Vários Tipos de Automações',
+        pillar2Desc: 'Construo automações sob medida para economizar tempo, integrar ferramentas e escalar operações — desde bots, rotinas empresariais e extração de dados até pipelines inteiros no Blender com Python.',
+        pillar2Item1: 'Bots e notificações em tempo real para Discord, WhatsApp e Telegram',
+        pillar2Item2: 'APIs REST, webhooks, planilhas, CRMs e workflows de ponta a ponta',
+        pillar2Item3: 'Web scraping, monitoramento, processamento de arquivos e mídia',
+        pillar2Item4: 'Scripts Blender Python (bpy) para geração em lote, exportação e render',
+        galleryKicker: '02 / Portfólio Interativo 3D',
+        galleryTitle: 'Projetos 3D Criados no Blender',
+        galleryDesc: 'Todos os objetos abaixo são interativos em 360° — gire direto no card ou abra o Inspetor 3D em tela cheia para analisar malha, materiais e iluminação.',
+        filterAll: 'Todos (8)',
+        filterPack: 'Game Packs',
+        filterUgc: 'UGC & Acessórios',
+        filterProp: 'Hero Props',
+        card1Desc: '4 classes de armas (Broad Sword, Anime Katana, Battle Axe, Pickaxe) × 6 tiers de raridade, modeladas no Blender e exportadas via pipeline automatizado.',
+        card2Desc: '18 pets estilizados (Cyber Cat, Mecha Dragon, Cyber Bear) + 6 ovos temáticos em 6 raridades de progressão com texturas UV customizadas no Blender.',
+        card3Desc: '8 acessórios rígidos cyber e streetwear: Neon Cyber Headphones, Spiked Crowns, Checkered Bucket Hats e Cyber Blade Halos com acabamento PBR.',
+        card4Desc: '3× Striped Cat Ear Beanies com estrelas metálicas e piercings 3D, Dark Devil Horns, Fallen Angel Halo e Cyber Visor — otimizados para catálogo.',
+        card5Desc: 'Caixa de loot sci-fi/RPG blindada com chanfros de titânio, pilares dourados nos cantos, alças hidráulicas laterais e núcleos de energia neon emissivos.',
+        card6Desc: 'Lanterna gótica em ferro forjado e latão envelhecido suspensa em correntes com animação em tempo real e chama espectral flutuante no interior.',
+        card7Desc: 'Peça destaque de raridade endgame com pedestal esculpido, anel metálico dourado e cristal cósmico brilhante — parte da coleção Pets & Eggs.',
+        card8Desc: 'Coroa dark-royalty de 8 pontas com acabamento dourado metálico e gemas carmesim emissivas — modelada em escala exata para HatAttachment.',
+        btnInspect360: 'Inspecionar 360°',
+        btnInspectDragon: 'Ver Dragão 360°',
+        btnInspectEgg: 'Ver Ovo 360°',
+        btnOpenStudio: 'Abrir Estúdio 360°',
+        autoKicker: '03 / Engenharia & Automações',
+        autoTitle: 'Desenvolvimento de Vários Tipos de Automações',
+        autoDesc: 'Além do 3D no Blender, desenvolvo scripts, bots, integrações e sistemas automatizados para eliminar tarefas repetitivas e acelerar fluxos criativos e comerciais.',
+        auto1Tag: 'Destaque • Pipeline 3D',
+        auto1Title: 'Automação de Pipelines 3D no Blender (Python / bpy)',
+        auto1Desc: 'Scripts que automatizam geração procedural de variações, verificação de contagem de triângulos, exportação em lote para .FBX e .GLB, render automático de previews e montagem de vídeos.',
+        termStatus: '✓ 62 assets processados • 0 erros • deploy pronto',
+        auto2Tag: 'Mensageria & Comunidades',
+        auto2Title: 'Bots para Discord, WhatsApp & Telegram',
+        auto2Desc: 'Bots sob medida para atendimento, moderação, alertas em tempo real, relatórios agendados, comandos interativos e integração com bancos de dados ou APIs externas.',
+        auto3Tag: 'Sistemas & Integrações',
+        auto3Title: 'Integrações de APIs & Workflows de Negócio',
+        auto3Desc: 'Conexão entre plataformas, CRMs, planilhas, gateways de pagamento e serviços em nuvem — automatizando cadastros, sincronização de dados e rotinas operacionais.',
+        auto4Tag: 'Coleta & Monitoramento',
+        auto4Title: 'Web Scraping, Extração de Dados & RPA',
+        auto4Desc: 'Robôs para coleta estruturada de dados, monitoramento de preços e estoques, preenchimento automático de formulários web e geração de relatórios em CSV/planilhas.',
+        auto5Tag: 'Conteúdo & Infraestrutura',
+        auto5Title: 'Automação de Mídia, Vídeos & Deploy',
+        auto5Desc: 'Scripts para edição automática de vídeos curtos e processamento em lote de imagens aliados a deploy automatizado com Docker & Nginx em servidor VPS.',
+        stackKicker: '04 / Ferramentas & Tecnologias',
+        stackTitle: 'Stack Principal',
+        stackDesc: 'As ferramentas que uso no dia a dia para tirar ideias do zero — seja modelando em 3D ou colocando automações em produção.',
+        stack1Title: '3D & Visual',
+        stack2Title: 'Automações & Código',
+        stack3Title: 'Web & Infraestrutura',
+        contactKicker: '05 / Contato',
+        contactTitle: 'Tem um projeto em 3D ou uma automação em mente?',
+        contactDesc: 'Estou aberto para projetos freelance, criação de assets 3D no Blender e desenvolvimento de automações sob medida. Me chame com sua ideia e vamos tirar do papel.',
+        contactHandleLabel: 'Discord',
+        copyBtn: 'Copiar ↗',
+        contactArchiveLabel: 'Acervo & Packs 3D',
+        openBtn: 'Abrir ↗',
+        contactExploreLabel: 'Inspeção ao Vivo',
+        contactExploreVal: 'Explorar 8 Objetos em 360°',
+        footerTag: 'Portfólio — Artista 3D no Blender & Desenvolvedor de Automações',
+        footerTech: 'Feito com Blender 3D, WebGL 360° & Pipelines em Python',
+        btnDarkMood: 'Luz Escura',
+        btnBrightStudio: 'Estúdio Claro',
+        btnResetView: 'Resetar Câmera',
+        btnClose: 'Fechar ×',
+        modalControlsHint: 'Botão Esquerdo: Girar 360° • Botão Direito: Mover • Scroll: Zoom',
+        spinSpeedLabel: 'Velocidade:',
+        copiedToast: 'Copiado para a área de transferência: '
+      }
+    };
+
+    let currentLang = 'en';
+    function setLang(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang === 'pt' ? 'pt-BR' : 'en';
+      const dict = I18N[lang];
+      document.title = dict.pageTitle;
+      document.querySelectorAll('.lang-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.lang === lang);
+      });
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+      document.querySelectorAll('[data-i18n-html]').forEach(el => {
+        const key = el.getAttribute('data-i18n-html');
+        if (dict[key]) el.innerHTML = dict[key];
+      });
+    }
+
+    // --- Hero Stage Switcher ---
     function setHero(btn, src, label) {
       document.querySelectorAll('.sw-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       const hv = document.getElementById('heroViewer');
       hv.setAttribute('src', src);
-      document.getElementById('heroModelLabel').textContent = 'LIVE 360° • ' + label;
+      document.getElementById('heroModelLabel').textContent = '360° BLENDER • ' + label;
     }
 
-    // Category Filter
+    // --- Category Filter ---
     document.querySelectorAll('.f-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.f-btn').forEach(b => b.classList.remove('active'));
@@ -792,7 +2036,7 @@
       });
     });
 
-    // Pro 360° Inspector Modal Controls
+    // --- Native <dialog> 360° Studio Inspector + Light-Dismiss Fallback ---
     const insModal = document.getElementById('inspectorModal');
     const insViewer = document.getElementById('insViewer');
     let autoRotOn = true;
@@ -801,12 +2045,32 @@
       document.getElementById('insTitle').textContent = title;
       document.getElementById('insSpecs').textContent = specs;
       insViewer.setAttribute('src', src);
-      insModal.classList.add('open');
+      if (!insModal.open) insModal.showModal();
     }
+
     function closeInspector() {
-      insModal.classList.remove('open');
-      insViewer.setAttribute('src', '');
+      if (insModal.open) insModal.close();
     }
+
+    insModal.addEventListener('close', () => {
+      insViewer.setAttribute('src', '');
+    });
+
+    // Mandatory fallback for browsers without native closedby="any" support
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      insModal.addEventListener('click', (event) => {
+        if (event.target !== insModal) return;
+        const rect = insModal.getBoundingClientRect();
+        const isDialogContent = (
+          rect.top <= event.clientY &&
+          event.clientY <= rect.top + rect.height &&
+          rect.left <= event.clientX &&
+          event.clientX <= rect.left + rect.width
+        );
+        if (!isDialogContent) insModal.close();
+      });
+    }
+
     function toggleAutoRotate() {
       autoRotOn = !autoRotOn;
       if (autoRotOn) insViewer.setAttribute('auto-rotate', '');
@@ -818,7 +2082,19 @@
     function setExposure(val) { insViewer.setAttribute('exposure', val); }
     function setSpinSpeed(deg) { insViewer.setAttribute('rotation-per-second', deg + 'deg'); }
     function resetCam() { insViewer.cameraOrbit = 'auto auto auto'; insViewer.fieldOfView = 'auto'; }
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeInspector(); });
+
+    // --- Copy Handle Helper ---
+    let toastTimer;
+    function copyHandle(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => {});
+      }
+      const toast = document.getElementById('toast');
+      toast.textContent = I18N[currentLang].copiedToast + text;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2400);
+    }
   </script>
 </body>
 </html>
